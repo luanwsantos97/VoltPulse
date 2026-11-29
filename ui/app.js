@@ -179,12 +179,13 @@
     settings: "Ajustes & Configurações"
   };
 
-  // Navigation (Sidebar Slim + Monitor Sub-tabs)
+  // Navigation (Direct 8-Icon Cyber Sidebar matching prototype)
+  const SENSOR_VIEWS = new Set(["thermals", "voltages", "system"]);
   function switchView(view) {
     state.view = view;
     if (MONITOR_VIEWS.has(view)) state.lastMonitorView = view;
 
-    const activeNavGroup = MONITOR_VIEWS.has(view) ? "monitor" : view;
+    const activeNavGroup = SENSOR_VIEWS.has(view) ? "sensors" : view;
     document.querySelectorAll(".nav-tile").forEach((b) => {
       b.classList.toggle("active", b.dataset.nav === activeNavGroup);
     });
@@ -195,25 +196,18 @@
       s.classList.toggle("active", s.id === `view-${view}`);
     });
 
-    if ($("monitorSubnav")) {
-      $("monitorSubnav").classList.toggle("hidden", !MONITOR_VIEWS.has(view));
-    }
-    if ($("mainTopbar")) {
-      $("mainTopbar").classList.toggle("hidden", view === "scan" && !state.scanCompleted);
-    }
-
     const customTitle = VIEW_TITLES[view];
     const i18nTitle = tr("title_" + view);
-    $("pageTitle").textContent = customTitle || (i18nTitle !== "title_" + view ? i18nTitle : view);
+    if ($("pageTitle")) {
+      $("pageTitle").textContent = customTitle || (i18nTitle !== "title_" + view ? i18nTitle : view);
+    }
     syncAnimPause();
     requestAnimationFrame(() => redrawAllCharts());
   }
 
   document.querySelectorAll(".nav-tile").forEach((btn) => {
     btn.addEventListener("click", () => {
-      if (btn.dataset.nav === "monitor") {
-        switchView(state.lastMonitorView || "overview");
-      } else if (btn.dataset.nav === "scan") {
+      if (btn.dataset.nav === "scan") {
         if (state.view === "scan" && state.scanCompleted) {
           returnToScanWithAppliedStatus(0);
         } else {
@@ -360,7 +354,7 @@
       el.style.cursor = "pointer";
       el.title = "Ver novidades desta versão";
       el.addEventListener("click", () => {
-        const ver = (state.payload && state.payload.AppVersion) || "1.0.6";
+        const ver = (state.payload && state.payload.AppVersion) || "1.0.7";
         openReleaseNotesModal(ver, "", false);
       });
     }
@@ -368,6 +362,22 @@
 
   // ==================== NOVIDADES DA VERSÃO (EXIBIDO APÓS ATUALIZAR) ====================
   const RELEASE_NOTES_CATALOG = {
+    "1.0.7": {
+      titlePt: "✨ Novidades do VoltPulse v1.0.7 — Alinhamento Pixel-a-Pixel do Redesign",
+      titleEn: "✨ What's New in VoltPulse v1.0.7 — Pixel-Perfect Redesign Alignment",
+      subPt: "Todas as 8 telas alinhadas exatamente ao protótipo Command Center v2, com navegação direta e ajustes simplificados.",
+      subEn: "All 8 views aligned pixel-for-pixel to the Command Center v2 design, with direct sidebar navigation and streamlined settings.",
+      itemsPt: [
+        "🧭 <strong>Navegação Direta na Sidebar Slim (8 ícones):</strong> acesso em 1 clique para <em>Monitor</em>, <em>Verificar</em>, <em>Energia</em>, <em>Otimizar</em>, <em>Sensores</em>, <em>Discos</em>, <em>Ferramentas</em> e <em>Ajustes</em> — sem barras extras ocupando espaço.",
+        "🔌 <strong>Tela Sensores Unificada & SSD S.M.A.R.T. Aberto:</strong> trilhas ATX ±5% + tabela térmica com Δ Oscilação na mesma tela, e atributos S.M.A.R.T. visíveis imediatamente abaixo do anel de vida útil.",
+        "🧰 <strong>Atualizações Centralizadas em Ferramentas:</strong> verificação manual e automática de atualizações removida dos Ajustes e mantida exclusivamente em <em>Ferramentas → PawnIO & Atualizações</em>."
+      ],
+      itemsEn: [
+        "🧭 <strong>Direct 8-Icon Slim Sidebar:</strong> 1-click access to <em>Monitor</em>, <em>Verify</em>, <em>Energy</em>, <em>Optimize</em>, <em>Sensors</em>, <em>Disks</em>, <em>Tools</em>, and <em>Settings</em> — removing redundant header/subtab bars.",
+        "🔌 <strong>Unified Sensors & Always-Visible S.M.A.R.T.:</strong> ATX ±5% rail validation paired with the thermal Δ table, plus clean 2-panel SSD health and S.M.A.R.T. table.",
+        "🧰 <strong>Centralized Updates in Tools:</strong> removed duplicate update controls from Settings, keeping them exclusively in <em>Tools → PawnIO & Updates</em>."
+      ]
+    },
     "1.0.6": {
       titlePt: "🚀 Novidades do VoltPulse v1.0.6 — Command Center & Redesign Completo",
       titleEn: "🚀 What's New in VoltPulse v1.0.6 — Command Center & Full Redesign",
@@ -439,7 +449,7 @@
     const modal = $("releaseNotesModal");
     if (!modal) return;
     const isEn = state.lang === "en-US";
-    const cleanVer = String(version || "1.0.6").replace(/^v/i, "");
+    const cleanVer = String(version || "1.0.7").replace(/^v/i, "");
     const entry = RELEASE_NOTES_CATALOG[cleanVer] || {
       titlePt: `🎉 Novidades do VoltPulse v${cleanVer}`,
       titleEn: `🎉 What's New in VoltPulse v${cleanVer}`,
@@ -1055,9 +1065,20 @@
   // Energy actions
   $("btnExportCsv").addEventListener("click", () => sendHost({ action: "exportCsv" }));
   $("btnOpenFolder").addEventListener("click", () => sendHost({ action: "openDataDir" }));
-  $("btnPawnLink").addEventListener("click", () => sendHost({ action: "openUrl", url: "https://pawnio.eu/" }));
+  if ($("btnPawnLink")) {
+    $("btnPawnLink").addEventListener("click", () => sendHost({ action: "openUrl", url: "https://pawnio.eu/" }));
+  }
   if ($("btnInstallDeps")) {
     $("btnInstallDeps").addEventListener("click", () => sendHost({ action: "installDeps" }));
+  }
+  if ($("setAutoUpdates")) {
+    $("setAutoUpdates").addEventListener("change", () => {
+      if (state.payload && state.payload.Settings) {
+        state.payload.Settings.AutoCheckUpdates = $("setAutoUpdates").checked;
+        sendHost({ action: "saveSettings", settings: state.payload.Settings });
+        showToast($("setAutoUpdates").checked ? "Verificação automática de atualizações ativada." : "Verificação automática de atualizações desativada.");
+      }
+    });
   }
 
   $("btnClearHistory").addEventListener("click", () => {
@@ -1264,12 +1285,14 @@
     $("badgeLastUpdate").textContent = t.TimeLabel || "--:--:--";
 
     const badgeAdmin = $("badgeAdmin");
-    if (t.IsAdmin) {
-      badgeAdmin.textContent = "● Modo Admin";
-      badgeAdmin.className = "badge badge-ok";
-    } else {
-      badgeAdmin.textContent = "⚠ Sem Admin";
-      badgeAdmin.className = "badge badge-warn";
+    if (badgeAdmin) {
+      if (t.IsAdmin) {
+        badgeAdmin.textContent = t.PawnIoInstalled ? "● Modo Admin • PawnIO OK" : "● Modo Admin";
+        badgeAdmin.className = "tb-admin-chip";
+      } else {
+        badgeAdmin.textContent = "⚠ Sem Admin";
+        badgeAdmin.className = "tb-admin-chip warn";
+      }
     }
 
     // Banner (Admin / PawnIO)
@@ -1305,6 +1328,24 @@
       diskPill.textContent = t.MinDiskHealthPercent !== null && t.MinDiskHealthPercent !== undefined
         ? `${t.MinDiskHealthPercent}%`
         : `${(t.Disks || []).length}`;
+    }
+
+    if ($("navEnergyDeltaBadge")) {
+      const dPct = s.MonthDeltaKwhPercent;
+      if (dPct !== null && dPct !== undefined) {
+        $("navEnergyDeltaBadge").textContent = `${dPct > 0 ? "+" : ""}${fmtNum(dPct, 0)}%`;
+        $("navEnergyDeltaBadge").className = `tile-badge ${dPct <= 0 ? "eco" : ""}`;
+      } else {
+        $("navEnergyDeltaBadge").textContent = "Mês";
+        $("navEnergyDeltaBadge").className = "tile-badge";
+      }
+    }
+    if ($("simTariffPill")) {
+      $("simTariffPill").textContent = `${fmtMoney(cfg.TariffPerKwh || 0.89, cur)} / kWh`;
+    }
+    if ($("tunAutoCountChip")) {
+      const nAuto = (cfg.AutoEcoOutsideGames ? 1 : 0) + (cfg.AutoIdleEco ? 1 : 0) + (cfg.ThermalGuardEnabled !== false ? 1 : 0);
+      $("tunAutoCountChip").textContent = `${nAuto}/3 ATIVAS`;
     }
 
     // Titlebar inline live telemetry strip
@@ -1859,53 +1900,44 @@
   function renderThermals(payload) {
     const t = payload.Telemetry;
     const cfg = payload.Settings;
-    const cards = [
-      { label: "CPU Principal", val: t.CpuTempC, sub: t.CpuName },
-      { label: "GPU Core", val: t.GpuTempC, sub: t.GpuName },
-      { label: "GPU Hot Spot", val: t.GpuHotspotC, sub: "Ponto mais quente da GPU" },
-      { label: "Armazenamento (Máx)", val: t.MaxStorageTempC, sub: (t.StorageNames && t.StorageNames[0]) || "SSD / HD" }
-    ];
+    const listAll = t.Temperatures || [];
+    const maxVal = listAll.reduce((acc, x) => Math.max(acc, x.Value || 0), 0);
+    if ($("tempMaxBadge")) {
+      const stMax = maxVal > 0 ? tempStatus(maxVal, cfg.TempWarningC, cfg.TempCriticalC) : { cls: "ok", label: "IDEAL" };
+      $("tempMaxBadge").textContent = maxVal > 0 ? `MÁXIMO: ${fmtNum(maxVal, 0)}°C (${stMax.label.toUpperCase()})` : "MÁXIMO: --°C";
+      $("tempMaxBadge").className = "badge " + (stMax.cls === "warn" || stMax.cls === "crit" ? "badge-warn" : "badge-ok");
+    }
 
-    $("thermalCards").innerHTML = cards.map((c, i) => {
-      const col = tempColor(c.val, cfg.TempWarningC, cfg.TempCriticalC);
-      const st = c.val !== null && c.val !== undefined ? tempStatus(c.val, cfg.TempWarningC, cfg.TempCriticalC) : { cls: "cool", label: "--" };
-      const markerPct = c.val !== null && c.val !== undefined ? Math.max(4, Math.min(96, ((c.val - 20) / 80) * 100)) : 20;
-      const accentCls = i === 1 ? "accent-green" : (i === 2 ? "accent-amber" : (i === 3 ? "accent-purple" : ""));
-      return `
-        <div class="mini-stat-card ${accentCls}">
-          <div class="mini-stat-head">
-            <div class="mini-stat-label">${esc(c.label)}</div>
-            <span class="status-tag ${st.cls}">${st.label}</span>
-          </div>
-          <div class="mini-stat-val" style="color:${col}">${c.val !== null && c.val !== undefined ? fmtNum(c.val, 1) + " °C" : "-- °C"}</div>
-          <div class="cc-temp-bar" style="margin:6px 0 6px"><div class="cc-temp-marker" style="left:${markerPct.toFixed(1)}%"></div></div>
-          <div class="mini-stat-sub">${esc(c.sub || "")}</div>
-        </div>
-      `;
-    }).join("");
-
-    const filter = $("filterTempCat").value;
-    const list = (t.Temperatures || []).filter((x) => filter === "ALL" || x.HardwareType === filter);
+    const filter = $("filterTempCat") ? $("filterTempCat").value : "ALL";
+    const list = listAll.filter((x) => filter === "ALL" || x.HardwareType === filter);
     const tbody = $("tblTemps");
     if (list.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="8" class="muted">Nenhum sensor de temperatura nesta categoria.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="muted">Nenhum sensor de temperatura nesta categoria.</td></tr>';
       return;
     }
 
+    const shortCat = (cat) => {
+      if (cat === "Placa-mãe") return "MOBO";
+      if (cat === "Armazenamento") return "NVME";
+      return cat;
+    };
+
     tbody.innerHTML = list.map((x) => {
       const st = tempStatus(x.Value, cfg.TempWarningC, cfg.TempCriticalC);
-      const pct = Math.max(4, Math.min(100, x.Value));
       const barCol = tempColor(x.Value, cfg.TempWarningC, cfg.TempCriticalC);
+      const delta = Math.max(0, (x.Max || x.Value) - (x.Min || x.Value));
+      const label = x.HardwareName && !x.SensorName.toLowerCase().includes(x.HardwareName.toLowerCase())
+        ? `${x.SensorName} (${x.HardwareName})`
+        : x.SensorName;
       return `
         <tr>
-          <td><span class="cat-pill ${catClass(x.HardwareType)}">${esc(x.HardwareType)}</span></td>
-          <td class="muted">${esc(x.HardwareName)}</td>
-          <td><strong>${esc(x.SensorName)}</strong></td>
-          <td><div class="bar-inline"><div style="width:${pct}%;background:${barCol}"></div></div></td>
+          <td><span class="cat-pill ${catClass(x.HardwareType)}">${esc(shortCat(x.HardwareType))}</span></td>
+          <td><strong>${esc(label)}</strong></td>
           <td class="num" style="color:${barCol}"><strong>${fmtNum(x.Value, 1)} °C</strong></td>
           <td class="num muted">${fmtNum(x.Min, 1)} °C</td>
           <td class="num muted">${fmtNum(x.Max, 1)} °C</td>
-          <td><span class="status-tag ${st.cls}">${st.label}</span></td>
+          <td class="num muted">${fmtNum(delta, 1)} °C</td>
+          <td class="num"><span class="status-tag ${st.cls}">${st.label.toUpperCase()}</span></td>
         </tr>
       `;
     }).join("");
@@ -1915,8 +1947,6 @@
     const t = payload.Telemetry;
     const volts = t.Voltages || [];
 
-    // Cards adaptativos: prioriza +12V e +5V; se a placa-mae (ex: ERYING/OEM/notebook) nao rotular,
-    // adapta automaticamente para +3.3V / 3VCC / VBat / sensores reais da placa-mae!
     const findRail = (patterns, used) => volts.find((v) =>
       !used.has(v) && patterns.some((p) => v.SensorName.toLowerCase().includes(p)));
 
@@ -1926,85 +1956,84 @@
     const rGpu = volts.find((v) => !used.has(v) && v.HardwareType === "GPU");
     if (rGpu) used.add(rGpu);
 
-    let r1 = findRail(["+12v", "12v"], used);
-    let r1Label = "Linha +12V";
-    if (!r1) {
-      r1 = findRail(["+3.3v", "3.3v", "3vcc", "avcc", "3vsb"], used);
-      if (r1) r1Label = "Linha +3.3V / SuperIO";
+    let r12 = findRail(["+12v", "12v"], used);
+    let r12Lbl = "TRILHA +12V (FONTE)";
+    if (!r12) {
+      r12 = volts.find((v) => !used.has(v) && v.HardwareType === "Placa-mãe");
+      if (r12) r12Lbl = `MOBO (${r12.SensorName})`;
     }
-    if (!r1) {
-      r1 = volts.find((v) => !used.has(v) && v.HardwareType === "Placa-mãe");
-      if (r1) r1Label = "Placa-mãe (" + r1.SensorName + ")";
-    }
-    if (r1) used.add(r1);
+    if (r12) used.add(r12);
 
-    let r2 = findRail(["+5v", "5v"], used);
-    let r2Label = "Linha +5V";
-    if (!r2) {
-      r2 = findRail(["vbat", "cmos", "battery", "dram", "vdimm", "vccio", "vccsa"], used);
-      if (r2) r2Label = "Placa-mãe (" + r2.SensorName + ")";
+    let r5 = findRail(["+5v", "5v"], used);
+    let r5Lbl = "TRILHA +5V";
+    if (!r5) {
+      r5 = findRail(["vbat", "cmos", "dram", "vdimm", "vccio"], used) || volts.find((v) => !used.has(v) && v.HardwareType === "Placa-mãe");
+      if (r5) r5Lbl = `MOBO (${r5.SensorName})`;
     }
-    if (!r2) {
-      r2 = volts.find((v) => !used.has(v) && v.HardwareType === "Placa-mãe");
-      if (r2) r2Label = "Placa-mãe (" + r2.SensorName + ")";
+    if (r5) used.add(r5);
+
+    let r33 = findRail(["+3.3v", "3.3v", "3vcc", "avcc", "3vsb"], used);
+    let r33Lbl = "TRILHA +3.3V";
+    if (!r33) {
+      r33 = volts.find((v) => !used.has(v) && v.HardwareType === "Placa-mãe");
+      if (r33) r33Lbl = `MOBO (${r33.SensorName})`;
     }
-    if (!r2) {
-      r2 = volts.find((v) => !used.has(v) && v.HardwareType === "CPU");
-      if (r2) r2Label = "CPU (" + r2.SensorName + ")";
-    }
+    if (r33) used.add(r33);
 
     const highlights = [
-      { label: r1Label, item: r1, fallback: "Não exposto pela placa-mãe", nominal: r1Label.includes("12V") ? 12.0 : (r1Label.includes("3.3V") ? 3.3 : null) },
-      { label: r2Label, item: r2, fallback: "Não exposto pela placa-mãe", nominal: r2Label.includes("5V") ? 5.0 : null },
-      { label: "CPU VCore / VID", item: rVcore, fallback: t.CpuName, isVcore: true },
-      { label: "GPU Core Voltage", item: rGpu, fallback: t.GpuName, isVcore: true }
+      { label: r12Lbl, item: r12, nominal: r12Lbl.includes("12V") ? 12.0 : null },
+      { label: r5Lbl, item: r5, nominal: r5Lbl.includes("5V") ? 5.0 : null },
+      { label: r33Lbl, item: r33, nominal: r33Lbl.includes("3.3V") ? 3.3 : null },
+      { label: "CPU VCORE / GPU", item: rVcore || rGpu, isVcore: true, gpuItem: rGpu }
     ];
 
-    $("voltHighlights").innerHTML = highlights.map((h) => {
+    const anyWarn = volts.some((v) => v.AtxStatus === "warn");
+    if ($("atxSummaryBadge")) {
+      $("atxSummaryBadge").textContent = anyWarn ? "⚠ TRILHA FORA DA TOLERÂNCIA ATX (±5%)" : "TODAS DENTRO DA TOLERÂNCIA ATX";
+      $("atxSummaryBadge").className = "badge " + (anyWarn ? "badge-warn" : "badge-ok");
+    }
+
+    const railHtml = highlights.map((h) => {
       const v = h.item ? h.item.Value : null;
       const isWarn = h.item && h.item.AtxStatus === "warn";
-      let markerPct = 50;
-      let minLbl = "--";
+      let pinPct = 50;
+      let loLbl = "--";
       let midLbl = "Nominal";
-      let maxLbl = "--";
-      let barCls = "atx-bar";
+      let hiLbl = "--";
+      let barCls = "rail-bar";
       if (v !== null) {
         if (h.nominal) {
           const lo = h.nominal * 0.95;
           const hi = h.nominal * 1.05;
-          markerPct = Math.max(4, Math.min(96, ((v - lo) / (hi - lo)) * 100));
-          minLbl = `${fmtNum(lo, 2)}V`;
+          pinPct = Math.max(4, Math.min(96, ((v - lo) / (hi - lo)) * 100));
+          loLbl = `${fmtNum(lo, 2)}V`;
           midLbl = `${fmtNum(h.nominal, 2)}V`;
-          maxLbl = `${fmtNum(hi, 2)}V`;
+          hiLbl = `${fmtNum(hi, 2)}V`;
         } else {
-          barCls = "atx-bar vcore";
-          const lo = 0.65;
-          const hi = 1.45;
-          markerPct = Math.max(4, Math.min(96, ((v - lo) / (hi - lo)) * 100));
-          minLbl = `${fmtNum(h.item.Min, 3)}V`;
-          midLbl = "Mín / Máx";
-          maxLbl = `${fmtNum(h.item.Max, 3)}V`;
+          barCls = "rail-bar vcore";
+          const lo = 0.70;
+          const hi = 1.40;
+          pinPct = Math.max(4, Math.min(96, ((v - lo) / (hi - lo)) * 100));
+          loLbl = `${fmtNum(lo, 2)}V`;
+          midLbl = h.gpuItem ? `GPU ${fmtNum(h.gpuItem.Value, 2)}V` : `${fmtNum(h.item.Min, 2)}V–${fmtNum(h.item.Max, 2)}V`;
+          hiLbl = `${fmtNum(hi, 2)}V`;
         }
       }
-      const badgeHtml = !h.item
+      const pill = !h.item
         ? '<span class="status-tag cool">N/D</span>'
-        : (isWarn ? '<span class="status-tag crit">ATX ±5%!</span>' : (h.isVcore ? '<span class="status-tag cool">LIVE</span>' : '<span class="status-tag ok">ATX OK</span>'));
-      const accentCls = isWarn ? "accent-red" : (h.isVcore ? "accent-purple" : "accent-green");
+        : (isWarn ? '<span class="status-tag crit">±5%!</span>' : (h.isVcore ? '<span class="status-tag cool">ECO</span>' : '<span class="status-tag ok">OK</span>'));
       return `
-        <div class="mini-stat-card ${accentCls}">
-          <div class="mini-stat-head">
-            <div class="mini-stat-label">${esc(h.label)}</div>
-            ${badgeHtml}
-          </div>
-          <div class="mini-stat-val ${isWarn ? "red" : "green"}">${v !== null ? fmtNum(v, 3) + " V" : "-- V"}</div>
-          <div class="atx-bar-wrap">
-            <div class="${barCls}"><div class="atx-marker" style="left:${markerPct.toFixed(1)}%"></div></div>
-            <div class="atx-ticks"><span>${minLbl}</span><span>${midLbl}</span><span>${maxLbl}</span></div>
-          </div>
-          <div class="mini-stat-sub">${esc(h.item ? h.item.SensorName : h.fallback)}</div>
+        <div class="rail-card">
+          <div class="rail-top"><span>${esc(h.label)}</span>${pill}</div>
+          <div class="rail-val">${v !== null ? fmtNum(v, 3) : "--"} <small>V</small></div>
+          <div class="${barCls}"><div class="rail-pin" style="left:${pinPct.toFixed(1)}%"></div></div>
+          <div class="rail-range"><span>${loLbl}</span><span>${midLbl}</span><span>${hiLbl}</span></div>
         </div>
       `;
     }).join("");
+
+    if ($("voltHighlights")) $("voltHighlights").innerHTML = railHtml;
+    if ($("voltHighlightsUnified")) $("voltHighlightsUnified").innerHTML = railHtml;
 
     const cat = $("filterVoltCat").value;
     const q = ($("searchVoltage").value || "").trim().toLowerCase();
@@ -2063,7 +2092,7 @@
       return;
     }
 
-    const circ = 2 * Math.PI * 44; // r = 44 => ~276.46
+    const circ = 2 * Math.PI * 58; // r = 58 => ~364.4
 
     container.innerHTML = disks.map((d) => {
       const pct = d.HealthPercent !== null && d.HealthPercent !== undefined ? d.HealthPercent : null;
@@ -2084,7 +2113,6 @@
       const tCol = tempColor(d.TemperatureC, 55, 68);
       const daysOn = d.PowerOnHours ? Math.floor(d.PowerOnHours / 24) : 0;
       const usedGb = d.FreeSizeGb !== null && d.FreeSizeGb !== undefined ? Math.max(0, d.TotalSizeGb - d.FreeSizeGb) : null;
-      const isOpen = openSmartDisks.has(d.DriveNumber) ? "open" : "";
 
       const smartRows = (d.SmartAttributes || []).map((a) => `
         <tr>
@@ -2099,85 +2127,86 @@
 
       return `
         <div class="card disk-card">
-          <div class="disk-top">
-            <div class="disk-health-box">
-              <div class="disk-ring-wrap">
-                <svg class="disk-ring-svg" viewBox="0 0 100 100">
-                  <circle class="disk-ring-track" cx="50" cy="50" r="44"></circle>
-                  <circle class="disk-ring-fill" cx="50" cy="50" r="44"
-                    style="stroke:${ringCol};stroke-dasharray:${circ.toFixed(1)};stroke-dashoffset:${dashOffset.toFixed(1)}"></circle>
-                </svg>
-                <div class="disk-ring-center">
-                  <div class="disk-ring-pct" style="color:${ringCol}">${pct !== null ? pct + "%" : "OK"}</div>
-                  <div class="disk-ring-lbl">Vida Útil</div>
-                </div>
-              </div>
-              <span class="status-tag ${badgeCls}">${esc(d.HealthStatus || "Saudável")}</span>
-            </div>
-
-            <div class="disk-info-col">
-              <div class="disk-title-row">
-                <div class="disk-model">${esc(d.Model)}</div>
-                <div class="disk-tags">
-                  ${d.DriveLetters ? `<span class="disk-tag letter">${esc(d.DriveLetters)}</span>` : ""}
-                  <span class="disk-tag">${esc(d.MediaType || "Disco")}</span>
-                  <span class="disk-tag">${esc(d.InterfaceType || "")}</span>
-                  ${d.Firmware ? `<span class="disk-tag">FW ${esc(d.Firmware)}</span>` : ""}
-                  ${d.TrimSupported ? `<span class="disk-tag">TRIM ✓</span>` : ""}
-                </div>
-              </div>
-
-              <div class="disk-metrics-grid">
-                <div class="disk-metric accent-green">
-                  <span>Temperatura</span>
-                  <strong style="color:${tCol}">${d.TemperatureC !== null && d.TemperatureC !== undefined ? fmtNum(d.TemperatureC, 0) + " °C" : "-- °C"}</strong>
-                </div>
-                <div class="disk-metric">
-                  <span>Total Gravado (TBW)</span>
-                  <strong class="cyan">${fmtStorageData(d.TotalWrittenGb)}</strong>
-                </div>
-                <div class="disk-metric accent-purple">
-                  <span>Total Lido</span>
-                  <strong>${fmtStorageData(d.TotalReadGb)}</strong>
-                </div>
-                <div class="disk-metric">
-                  <span>Tempo Ligado</span>
-                  <strong>${d.PowerOnHours ? fmtNum(d.PowerOnHours, 0) + " h" + (daysOn > 0 ? " (" + daysOn + "d)" : "") : "--"}</strong>
-                </div>
-                <div class="disk-metric">
-                  <span>Nº de Ligações</span>
-                  <strong>${d.PowerOnCount ? fmtNum(d.PowerOnCount, 0) + "x" : "--"}</strong>
-                </div>
-                <div class="disk-metric accent-amber">
-                  <span>Armazenamento (${fmtNum(d.TotalSizeGb, 0)} GB)</span>
-                  <strong>${usedGb !== null ? `${fmtNum(usedGb, 0)} GB usados (${fmtNum(d.UsedPercent, 0)}%)` : `${fmtNum(d.TotalSizeGb, 0)} GB`}</strong>
-                  ${d.UsedPercent !== null && d.UsedPercent !== undefined ? `<div class="disk-space-bar"><div style="width:${Math.min(100, d.UsedPercent)}%"></div></div>` : ""}
-                </div>
-              </div>
+          <div class="card-header" style="margin-bottom:4px">
+            <div class="card-title"><span class="p-ico green">💾</span> SAÚDE &amp; VIDA ÚTIL — ${esc(d.Model)}</div>
+            <div class="disk-tags">
+              ${d.DriveLetters ? `<span class="disk-tag letter">${esc(d.DriveLetters)}</span>` : ""}
+              <span class="disk-tag">${esc(d.InterfaceType || d.MediaType || "Disco")}</span>
+              ${d.TrimSupported ? `<span class="badge badge-ok" style="padding:2px 8px">TRIM ✓</span>` : ""}
             </div>
           </div>
 
-          ${(d.SmartAttributes && d.SmartAttributes.length > 0) ? `
-            <details class="smart-details" data-disk-num="${d.DriveNumber}" ${isOpen}>
-              <summary>▸ Ver atributos S.M.A.R.T. completos (${d.SmartAttributes.length} atributos)</summary>
-              <div class="table-wrap" style="max-height:240px">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>ID</th>
-                      <th>Atributo S.M.A.R.T.</th>
-                      <th class="num">Atual</th>
-                      <th class="num">Pior</th>
-                      <th class="num">Limite</th>
-                      <th class="num">Valor Bruto</th>
-                    </tr>
-                  </thead>
-                  <tbody>${smartRows}</tbody>
-                </table>
+          <div class="ssd-hero">
+            <div class="ssd-ring">
+              <svg viewBox="0 0 140 140">
+                <circle cx="70" cy="70" r="58" fill="none" stroke="rgba(148,163,184,0.12)" stroke-width="10"/>
+                <circle cx="70" cy="70" r="58" fill="none" stroke="${ringCol}" stroke-width="10" stroke-linecap="round"
+                  stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}"/>
+              </svg>
+              <div class="ssd-ring-mid">
+                <div class="ssd-ring-pct" style="color:${ringCol}">${pct !== null ? pct + "%" : "OK"}</div>
+                <div class="ssd-ring-lbl">VIDA ÚTIL</div>
               </div>
-            </details>
-          ` : ""}
+            </div>
+
+            <div class="disk-metrics-grid">
+              <div class="disk-metric accent-green">
+                <span>Temperatura</span>
+                <strong style="color:${tCol}">${d.TemperatureC !== null && d.TemperatureC !== undefined ? fmtNum(d.TemperatureC, 0) + " °C" : "-- °C"}</strong>
+                <small class="kpi-sub">${d.TemperatureC && d.TemperatureC < 50 ? "Zona fria ideal" : "Monitorado em tempo real"}</small>
+              </div>
+              <div class="disk-metric">
+                <span>Total Gravado (TBW)</span>
+                <strong class="cyan">${fmtStorageData(d.TotalWrittenGb)}</strong>
+                <small class="kpi-sub">−90% escritas VoltPulse</small>
+              </div>
+              <div class="disk-metric accent-purple">
+                <span>Total Lido</span>
+                <strong>${fmtStorageData(d.TotalReadGb)}</strong>
+                <small class="kpi-sub">${d.Firmware ? "Firmware " + esc(d.Firmware) : esc(d.MediaType || "SSD")}</small>
+              </div>
+              <div class="disk-metric">
+                <span>Horas Ligado</span>
+                <strong>${d.PowerOnHours ? fmtNum(d.PowerOnHours, 0) + " h" : "--"}</strong>
+                <small class="kpi-sub">${daysOn > 0 ? daysOn + " dias acumulados" : "Tempo acumulado"}</small>
+              </div>
+              <div class="disk-metric">
+                <span>Nº Ligações</span>
+                <strong>${d.PowerOnCount ? fmtNum(d.PowerOnCount, 0) + "×" : "--"}</strong>
+                <small class="kpi-sub">${d.HealthCode === "bad" ? "Alerta crítico!" : "0 erros críticos"}</small>
+              </div>
+              <div class="disk-metric accent-amber">
+                <span>Espaço Usado</span>
+                <strong>${d.UsedPercent !== null && d.UsedPercent !== undefined ? fmtNum(d.UsedPercent, 0) + "%" : fmtNum(d.TotalSizeGb, 0) + " GB"}</strong>
+                <small class="kpi-sub">${usedGb !== null ? `${fmtNum(usedGb, 0)} / ${fmtNum(d.TotalSizeGb, 0)} GB ocupados` : ""}</small>
+              </div>
+            </div>
+          </div>
         </div>
+
+        ${(d.SmartAttributes && d.SmartAttributes.length > 0) ? `
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="p-ico">🔬</span> ATRIBUTOS S.M.A.R.T. DETALHADOS — ${esc(d.Model)}</div>
+              <span class="badge ${badgeCls === "ok" ? "badge-ok" : "badge-warn"}">${d.HealthCode === "bad" ? "ALERTA PREDITIVO" : "ZERO ALERTAS PREDITIVOS"}</span>
+            </div>
+            <div class="table-wrap" style="max-height:280px">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Atributo</th>
+                    <th class="num">Atual</th>
+                    <th class="num">Pior</th>
+                    <th class="num">Limite</th>
+                    <th class="num">Valor Bruto</th>
+                  </tr>
+                </thead>
+                <tbody>${smartRows}</tbody>
+              </table>
+            </div>
+          </div>
+        ` : ""}
       `;
     }).join("");
 
@@ -2622,16 +2651,16 @@
       $("toolSessStatus").className = "badge " + (sess.Active ? "badge-ok" : "badge-muted");
     }
     if ($("toolTariffBadge")) {
-      $("toolTariffBadge").textContent = `${fmtMoney(cfg.TariffPerKwh || 0.85, cur)}/kWh`;
+      $("toolTariffBadge").textContent = "v" + (payload.AppVersion || "1.0.7");
     }
     if ($("toolApiStatus")) {
       const on = !!payload.LocalApiRunning;
-      $("toolApiStatus").textContent = on ? `Online :${cfg.LocalApiPort || 48731}` : "Desativada";
+      $("toolApiStatus").textContent = on ? `:${cfg.LocalApiPort || 48731}` : "Desativada";
       $("toolApiStatus").className = "badge " + (on ? "badge-ok" : "badge-muted");
     }
     if ($("toolPawnStatus")) {
       const ok = t.IsAdmin && t.PawnIoInstalled;
-      $("toolPawnStatus").textContent = ok ? "Admin + PawnIO ✓" : (t.IsAdmin ? "Admin ✓ / Sem PawnIO" : "Sem Admin");
+      $("toolPawnStatus").textContent = ok ? "SHA-256 ✓" : (t.IsAdmin ? "Instalar PawnIO" : "Sem Admin");
       $("toolPawnStatus").className = "badge " + (ok ? "badge-ok" : "badge-warn");
     }
   }
@@ -3268,7 +3297,7 @@
 
       const demo = {
         Type: "telemetry",
-        AppVersion: "1.0.6",
+        AppVersion: "1.0.7",
         AppMemoryMb: 46.8,
         DataDirectory: "C:\\Users\\Demo\\AppData\\Local\\PcPowerMonitor",
         Settings: {

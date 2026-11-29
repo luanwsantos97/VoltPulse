@@ -39,7 +39,7 @@
       <div class="titlebar-drag" id="titlebarDrag">
         <span class="titlebar-dot">⚡</span>
         <span class="titlebar-text">VoltPulse</span>
-        <span class="titlebar-ver" id="titlebarVer">v1.0.6</span>
+        <span class="titlebar-ver" id="titlebarVer">v1.0.7</span>
         <span class="titlebar-pill game hidden" id="titlebarGameBadge">🎮 Modo Jogo</span>
         <button class="titlebar-pill update hidden" id="titlebarUpdateBtn">↑ Nova versão disponível</button>
         <div class="titlebar-live" id="titlebarLive">
@@ -48,6 +48,7 @@
           <span>Tomada <strong class="tb-cyan" id="tbWallWatts">-- W</strong></span>
           <span>Mês <strong class="tb-green" id="tbMonthCost">--</strong></span>
         </div>
+        <span class="tb-admin-chip" id="badgeAdmin">● Modo Admin</span>
       </div>
       <div class="window-controls">
         <button class="win-btn" id="btnWinMin" title="Minimizar">
@@ -63,36 +64,25 @@
     </div>
 
     <div class="app-shell">
-    <!-- SIDEBAR SLIM (Estilo Driver Booster × VoltPulse) -->
+    <!-- SIDEBAR SLIM UNIFICADA (8 Ícones Diretos — Igual ao Protótipo) -->
     <aside class="sidebar">
       <div class="brand-slim" title="VoltPulse">
-        <div class="brand-logo">
-          <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
-            <path d="M18.5 3L7 17.5h8L13.5 29 25 14.5h-8L18.5 3z" fill="url(#vpGrad)" />
-            <defs>
-              <linearGradient id="vpGrad" x1="7" y1="3" x2="25" y2="29" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#38BDF8"/>
-                <stop offset="1" stop-color="#34D399"/>
-              </linearGradient>
-            </defs>
-          </svg>
-        </div>
-        <div class="brand-ver" id="appVersionBadge">v1.0.0</div>
+        <div class="brand-ver" id="appVersionBadge">v1.0.7</div>
       </div>
 
       <nav class="nav-slim">
-        <button class="nav-tile active" data-nav="monitor" data-view="overview">
+        <button class="nav-tile active" data-nav="overview" data-view="overview" title="Command Center">
           <span class="tile-badge" id="navTempBadge">--°</span>
           <span class="nav-tile-icon">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
           </span>
           <span class="nav-tile-lbl">Monitor</span>
         </button>
 
-        <button class="nav-tile" data-nav="scan" data-view="scan">
+        <button class="nav-tile" data-nav="scan" data-view="scan" title="Central de Diagnóstico">
           <span class="tile-badge eco" id="navScanScoreBadge">--</span>
           <span class="nav-tile-icon">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
               <path d="M12 3a9 9 0 0 1 7.79 4.5"/><path d="M19.79 16.5A9 9 0 0 1 4.21 16.5"/><path d="M4.21 7.5A9 9 0 0 1 12 3"/>
               <circle cx="12" cy="12" r="3.2"/>
             </svg>
@@ -100,25 +90,48 @@
           <span class="nav-tile-lbl">Verificar</span>
         </button>
 
-        <button class="nav-tile" data-nav="tuning" data-view="tuning">
+        <button class="nav-tile" data-nav="energy" data-view="energy" title="Energia & Relatório Mensal">
+          <span class="tile-badge" id="navEnergyDeltaBadge">--</span>
+          <span class="nav-tile-icon">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </span>
+          <span class="nav-tile-lbl">Energia</span>
+        </button>
+
+        <button class="nav-tile" data-nav="tuning" data-view="tuning" title="Eco & Undervolt Seguro">
           <span class="tile-badge eco" id="navTuningBadge">Stock</span>
           <span class="nav-tile-icon">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9.5 12.5l1.8 1.8 3.6-4.2"/></svg>
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9.5 12.5l1.8 1.8 3.6-4.2"/></svg>
           </span>
           <span class="nav-tile-lbl">Otimizar</span>
         </button>
 
-        <button class="nav-tile" data-nav="tools" data-view="tools">
+        <button class="nav-tile" data-nav="sensors" data-view="thermals" title="Sensores, Voltagens ATX & Sistema">
+          <span class="nav-tile-icon">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+          </span>
+          <span class="nav-tile-lbl">Sensores</span>
+        </button>
+
+        <button class="nav-tile" data-nav="disks" data-view="disks" title="Discos & SSD S.M.A.R.T.">
+          <span class="tile-badge eco" id="navDiskHealth">--%</span>
+          <span class="nav-tile-icon">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="14" x2="22" y2="14"/><circle cx="7" cy="17" r="1"/></svg>
+          </span>
+          <span class="nav-tile-lbl">Discos</span>
+        </button>
+
+        <button class="nav-tile" data-nav="tools" data-view="tools" title="Ferramentas & Blindagem">
           <span class="tile-badge rec hidden" id="navSessionPill">REC</span>
           <span class="nav-tile-icon">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="12" y1="12" x2="12" y2="15"/><line x1="10.5" y1="13.5" x2="13.5" y2="13.5"/></svg>
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="12" y1="12" x2="12" y2="15"/><line x1="10.5" y1="13.5" x2="13.5" y2="13.5"/></svg>
           </span>
           <span class="nav-tile-lbl">Ferramentas</span>
         </button>
 
-        <button class="nav-tile" data-nav="settings" data-view="settings">
+        <button class="nav-tile" data-nav="settings" data-view="settings" title="Ajustes">
           <span class="nav-tile-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </span>
           <span class="nav-tile-lbl">Ajustes</span>
         </button>
@@ -138,37 +151,24 @@
             <span id="btnPauseText" class="sr-only">Ao vivo</span>
           </button>
           <button id="btnOverlayToggle" class="icon-action-btn square" title="Mini Widget Flutuante (Overlay + FPS)">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="11" y="7" width="8" height="5" rx="1"/></svg>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="11" y="7" width="8" height="5" rx="1"/></svg>
           </button>
           <button id="btnThemeToggle" class="icon-action-btn square" title="Alternar Tema">
-            <svg id="themeIcon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg id="themeIcon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           </button>
         </div>
       </div>
     </aside>
 
-    <!-- MAIN CONTENT -->
+    <!-- MAIN CONTENT (Limpo como o protótipo — zero topbar duplicada) -->
     <main class="main" id="mainScroll">
-      <!-- TOPBAR -->
-      <header class="topbar" id="mainTopbar">
-        <div>
-          <h1 class="page-title" id="pageTitle">Monitor • Visão Geral</h1>
-          <div class="hw-strip" id="hwStrip">Detectando componentes do PC...</div>
-        </div>
-        <div class="topbar-right">
-          <span class="badge badge-ok" id="badgeAdmin">Modo Admin</span>
-          <span class="badge badge-muted" id="badgeLastUpdate">--:--:--</span>
-        </div>
-      </header>
-
-      <!-- SUB-ABAS DO MONITOR (aparece nas telas de telemetria detalhada) -->
-      <div class="monitor-subnav" id="monitorSubnav">
-        <button class="subtab-btn active" data-view="overview">📊 Visão Geral</button>
-        <button class="subtab-btn" data-view="energy">⚡ Energia &amp; Custos</button>
-        <button class="subtab-btn" data-view="thermals">🌡️ Temperaturas</button>
-        <button class="subtab-btn" data-view="voltages">📈 Voltagens <span class="subtab-pill" id="navVoltCount">0</span></button>
-        <button class="subtab-btn" data-view="disks">💾 Discos &amp; SSD <span class="subtab-pill" id="navDiskHealth">--%</span></button>
-        <button class="subtab-btn" data-view="system">🌐 Sistema &amp; Rede</button>
+      <div class="hidden" id="mainTopbar">
+        <span id="pageTitle"></span>
+        <span id="hwStrip"></span>
+        <span id="badgeLastUpdate"></span>
+      </div>
+      <div class="hidden" id="monitorSubnav">
+        <span id="navVoltCount">0</span>
       </div>
 
       <!-- ALERTS BANNER (admin / PawnIO) -->
@@ -177,13 +177,13 @@
         <button class="btn btn-sm btn-accent" id="alertBannerAction"></button>
       </div>
 
-      <!-- VIEW 0: VERIFICAR (Central de Diagnóstico Command Center — 2 Colunas) -->
+      <!-- VIEW 0: VERIFICAR (Exatamente igual ao protótipo Central de Diagnóstico) -->
       <section class="view" id="view-scan">
         <div class="scan-stage" id="scanHeroStage">
-          <!-- COLUNA ESQUERDA: RADAR DE DIAGNÓSTICO + MINI KPIS -->
+          <!-- COLUNA ESQUERDA: RADAR DE DIAGNÓSTICO + 4 MINI KPIS + BOTÃO -->
           <div class="card scan-left-panel">
             <div class="card-header" style="width:100%;margin-bottom:0">
-              <div class="card-title">🎯 CENTRAL DE DIAGNÓSTICO</div>
+              <div class="card-title"><span class="p-ico green">🎯</span> CENTRAL DE DIAGNÓSTICO</div>
               <span class="badge badge-ok" id="scanLiveScorePill">-- / 100 PTS</span>
             </div>
 
@@ -201,12 +201,10 @@
                       <stop offset="100%" stop-color="#FB7185"/>
                     </linearGradient>
                   </defs>
-                  <circle cx="120" cy="120" r="106" fill="none" stroke="rgba(148,163,184,0.12)" stroke-width="8"/>
-                  <circle cx="120" cy="120" r="88" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="5" stroke-dasharray="2 7.2"/>
+                  <circle cx="120" cy="120" r="112" fill="none" stroke="rgba(56,189,248,0.16)" stroke-width="1.5"/>
                   <g class="scan-arcs" id="scanArcsGroup">
-                    <circle cx="120" cy="120" r="100" fill="none" stroke="url(#scanRingGrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="185 443" stroke-dashoffset="0"/>
-                    <circle cx="120" cy="120" r="100" fill="none" stroke="url(#scanRingGrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="185 443" stroke-dashoffset="-209"/>
-                    <circle cx="120" cy="120" r="100" fill="none" stroke="url(#scanRingGrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="185 443" stroke-dashoffset="-418"/>
+                    <circle cx="120" cy="120" r="102" fill="none" stroke="#38bdf8" stroke-opacity="0.60" stroke-width="3" stroke-dasharray="60 28 18 28"/>
+                    <circle cx="120" cy="120" r="89" fill="none" stroke="#34d399" stroke-opacity="0.68" stroke-width="2.5" stroke-dasharray="40 22"/>
                   </g>
                 </svg>
                 <div class="scan-orb-core">
@@ -214,18 +212,18 @@
                   <span class="scan-orb-sub" id="scanOrbSub">-- W • --°C</span>
                 </div>
               </button>
-              <div class="scan-step-caption" id="scanStepCaption">Análise 100% segura • Energia, Eco, Temperaturas &amp; SSD</div>
+              <div class="scan-step-caption hidden" id="scanStepCaption"></div>
             </div>
 
             <!-- 4 Mini-Cards Ao Vivo + Botão Ação -->
-            <div style="width:100%;display:flex;flex-direction:column;gap:9px">
+            <div style="width:100%;display:flex;flex-direction:column;gap:10px">
               <div class="scan-quick-strip">
                 <button type="button" class="scan-qchip" data-goto="overview">
-                  <span class="qchip-lbl">Tomada</span>
+                  <span class="qchip-lbl">TOMADA</span>
                   <strong class="cyan" id="scanQWatts">-- W</strong>
                 </button>
                 <button type="button" class="scan-qchip" data-goto="thermals">
-                  <span class="qchip-lbl">Temps</span>
+                  <span class="qchip-lbl">TEMPS</span>
                   <strong id="scanQTemps">--° / --°</strong>
                 </button>
                 <button type="button" class="scan-qchip" data-goto="disks">
@@ -233,47 +231,25 @@
                   <strong class="green" id="scanQDisk">--%</strong>
                 </button>
                 <button type="button" class="scan-qchip" data-goto="tuning">
-                  <span class="qchip-lbl">Perfil</span>
-                  <strong class="purple" id="scanQProfile">Stock</strong>
+                  <span class="qchip-lbl">ECO</span>
+                  <strong class="green" id="scanQProfile">Stock</strong>
                 </button>
               </div>
 
               <button type="button" class="btn btn-primary" id="btnRunScanAlt" style="width:100%">⚡ Rodar Verificação Completa Agora</button>
-
-              <!-- Atalhos de Hardware -->
-              <div class="hw-dock" id="hwDock">
-                <button type="button" class="hw-dock-btn" data-goto="overview" id="dockSys" title="Consumo &amp; Sistema">
-                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                </button>
-                <button type="button" class="hw-dock-btn" data-goto="settings" id="dockWin" title="Windows Admin &amp; PawnIO">
-                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
-                </button>
-                <button type="button" class="hw-dock-btn" data-goto="thermals" id="dockCpu" title="Processador (CPU)">
-                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="5"/><line x1="15" y1="1" x2="15" y2="5"/><line x1="9" y1="19" x2="9" y2="23"/><line x1="15" y1="19" x2="15" y2="23"/></svg>
-                </button>
-                <button type="button" class="hw-dock-btn" data-goto="tuning" id="dockGpu" title="Placa de Vídeo (GPU)">
-                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="9" cy="12" r="2.5"/><circle cx="16" cy="12" r="2.5"/></svg>
-                </button>
-                <button type="button" class="hw-dock-btn" data-goto="system" id="dockRam" title="Memória RAM">
-                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="7" width="20" height="10" rx="1.5"/><line x1="6" y1="10" x2="6" y2="14"/><line x1="10" y1="10" x2="10" y2="14"/><line x1="14" y1="10" x2="14" y2="14"/><line x1="18" y1="10" x2="18" y2="14"/></svg>
-                </button>
-                <button type="button" class="hw-dock-btn" data-goto="disks" id="dockSsd" title="SSD &amp; Armazenamento">
-                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="14" x2="22" y2="14"/><circle cx="7" cy="17" r="1"/></svg>
-                </button>
-              </div>
             </div>
           </div>
 
           <!-- COLUNA DIREITA: OTIMIZAÇÕES & PROTEÇÕES DO SISTEMA AO VIVO -->
           <div class="card scan-right-panel">
             <div class="card-header" style="margin-bottom:4px">
-              <div class="card-title">✓ OTIMIZAÇÕES &amp; PROTEÇÕES DO SISTEMA</div>
+              <div class="card-title"><span class="p-ico">✓</span> OTIMIZAÇÕES &amp; PROTEÇÕES DO SISTEMA</div>
               <span class="badge badge-ok" id="scanProtCountPill">Verificando...</span>
             </div>
 
-            <div class="scan-status-pill" id="scanBannerPill">
-              <span class="scan-pill-ico" id="scanBannerIco">i</span>
-              <span id="scanBannerText">Verifique para analisar consumo, eficiência, temperaturas e saúde do seu PC!</span>
+            <div class="hidden" id="scanBannerPill">
+              <span id="scanBannerIco">i</span>
+              <span id="scanBannerText"></span>
             </div>
 
             <div class="scan-prot-list" id="scanProtList"></div>
@@ -482,7 +458,7 @@
               <span class="cc-micro-chip" id="ccChipMobo">--</span>
               <span class="cc-micro-chip" id="ccChipEpp">EPP --</span>
               <span class="cc-micro-chip" id="ccChipPawn">PawnIO --</span>
-              <span class="cc-micro-chip" id="ccChipVer">v1.0.6</span>
+              <span class="cc-micro-chip" id="ccChipVer">v1.0.7</span>
             </div>
 
             <div class="cc-spec-grid tabular">
@@ -766,9 +742,9 @@
         </div>
       </section>
 
-      <!-- VIEW 2: ENERGY & COSTS -->
+      <!-- VIEW 2: ENERGY & COSTS (Exatamente igual ao protótipo Energia & Mensal) -->
       <section class="view" id="view-energy">
-        <!-- Command Center Live Energy KPI Strip -->
+        <!-- Row 1: 4 Command Center Live Energy KPI Cards -->
         <div class="kpi-grid">
           <div class="kpi-card accent-cyan">
             <div class="kpi-head"><span>AGORA (TOMADA)</span><span class="kpi-chip cyan" id="enKpiPsuChip">PSU --%</span></div>
@@ -792,11 +768,100 @@
           </div>
         </div>
 
-        <!-- Session / Game Meter -->
+        <!-- Row 2: Comparativo Mensal (Esq) + Simulador de Conta de Luz (Dir) -->
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="p-ico purple">📅</span> COMPARATIVO MENSAL (MÊS A MÊS)</div>
+              <div class="btn-group">
+                <span class="badge badge-info hidden" id="monthlyCycleBadge">Ciclo atual</span>
+                <span class="badge badge-muted hidden" id="monthlyDeltaBadge">1º mês</span>
+                <button class="btn btn-sm" id="btnExportMonthlyCsv">📊 Exportar Mensal (CSV)</button>
+              </div>
+            </div>
+            <div class="canvas-box sm">
+              <canvas id="chartEnergyMonthly"></canvas>
+            </div>
+          </div>
+
+          <div class="card simulator-card">
+            <div class="card-header">
+              <div class="card-title"><span class="p-ico amber">🧮</span> SIMULADOR DE CONTA DE LUZ</div>
+              <span class="kpi-chip cyan" id="simTariffPill">R$ -- / kWh</span>
+            </div>
+
+            <div class="sim-controls" style="margin-bottom:12px">
+              <div class="sim-field">
+                <div class="sim-label-row">
+                  <span>Horas de uso por dia</span>
+                  <strong class="cyan" id="simHoursLabel">8 h/dia</strong>
+                </div>
+                <input type="range" id="simHours" min="1" max="24" value="8" />
+              </div>
+
+              <div class="sim-field">
+                <div class="sim-label-row">
+                  <span>Potência média na tomada</span>
+                  <strong class="cyan" id="simWattsLabel">150 W</strong>
+                </div>
+                <input type="range" id="simWatts" min="30" max="800" step="10" value="150" />
+                <div class="sim-presets">
+                  <button class="chip-btn" id="simUseCurrent">Usar atual</button>
+                  <button class="chip-btn" id="simUseTodayAvg">Usar média de hoje</button>
+                  <button class="chip-btn" data-simw="280">Jogando (~280W)</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sim-results">
+              <div class="sim-res-box">
+                <span>POR DIA</span>
+                <strong id="simDayCost">--</strong>
+                <small id="simDayKwh">-- kWh</small>
+              </div>
+              <div class="sim-res-box" style="border-top-color:var(--purple)">
+                <span>SEMANA</span>
+                <strong id="simWeekCost">--</strong>
+                <small id="simWeekKwh">-- kWh</small>
+              </div>
+              <div class="sim-res-box highlight">
+                <span>MÊS (30D)</span>
+                <strong class="green" id="simMonthCost">--</strong>
+                <small id="simMonthKwh">-- kWh</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 3: Relatório de Meses Arquivados -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="p-ico green">📋</span> RELATÓRIO DE MESES ARQUIVADOS</div>
+            <span class="card-sub" style="margin-top:0">Reset automático todo dia 1º • Histórico preservado em monthly_reports.json</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Mês</th>
+                  <th>Dias</th>
+                  <th>Horas</th>
+                  <th class="num">Média / Pico</th>
+                  <th class="num">Consumo</th>
+                  <th class="num">Custo</th>
+                  <th class="num">vs Anterior</th>
+                </tr>
+              </thead>
+              <tbody id="tblMonthlyReports"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Row 4: Medidor de Sessão / Jogo -->
         <div class="card session-card">
           <div class="card-header" style="margin-bottom:10px">
             <div>
-              <div class="card-title" data-i18n="session_title">Medidor de Sessão / Jogo</div>
+              <div class="card-title" data-i18n="session_title"><span class="p-ico">🎮</span> MEDIDOR DE SESSÃO / JOGO</div>
               <div class="card-sub" data-i18n="session_sub">Meça exatamente quanto uma partida, render ou turno de trabalho gastou de energia</div>
             </div>
             <div class="btn-group">
@@ -812,131 +877,37 @@
           </div>
         </div>
 
-        <!-- Hourly Today Chart -->
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title" data-i18n="hourly_title">Consumo por Hora (Hoje 00h–23h)</div>
-              <div class="card-sub" data-i18n="hourly_sub">Veja em quais horários do dia o PC mais consumiu energia</div>
-            </div>
-          </div>
-          <div class="canvas-box sm">
-            <canvas id="chartHourlyToday"></canvas>
-          </div>
-        </div>
-
-        <div class="energy-top-grid">
+        <!-- Row 5: Consumo por Hora + Histórico 14 Dias -->
+        <div class="two-col-grid">
           <div class="card">
             <div class="card-header">
-              <div>
-                <div class="card-title">Histórico de Consumo (14 dias)</div>
-                <div class="card-sub">Passe o mouse nas barras para ver kWh, custo, média e pico</div>
-              </div>
+              <div class="card-title" data-i18n="hourly_title"><span class="p-ico">🕒</span> CONSUMO POR HORA (HOJE 00H–23H)</div>
+            </div>
+            <div class="canvas-box sm">
+              <canvas id="chartHourlyToday"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="p-ico cyan">📊</span> HISTÓRICO DE CONSUMO (14 DIAS)</div>
               <div class="btn-group">
                 <button class="btn btn-ghost btn-sm" id="btnExportCsv">Exportar CSV</button>
                 <button class="btn btn-ghost btn-sm" id="btnOpenFolder">Abrir pasta</button>
                 <button class="btn btn-danger btn-sm" id="btnClearHistory">Zerar</button>
               </div>
             </div>
-            <div class="canvas-box md">
+            <div class="canvas-box sm">
               <canvas id="chartEnergy14Days"></canvas>
             </div>
           </div>
-
-          <!-- Simulador de conta -->
-          <div class="card simulator-card">
-            <div class="card-header">
-              <div>
-                <div class="card-title">Simulador de Conta de Luz</div>
-                <div class="card-sub">Com base no consumo atual/médio do seu PC</div>
-              </div>
-            </div>
-
-            <div class="sim-controls">
-              <div class="sim-field">
-                <div class="sim-label-row">
-                  <span>Horas de uso por dia</span>
-                  <strong id="simHoursLabel">8 h/dia</strong>
-                </div>
-                <input type="range" id="simHours" min="1" max="24" value="8" />
-              </div>
-
-              <div class="sim-field">
-                <div class="sim-label-row">
-                  <span>Potência média simulada</span>
-                  <strong id="simWattsLabel">150 W</strong>
-                </div>
-                <input type="range" id="simWatts" min="30" max="800" step="10" value="150" />
-                <div class="sim-presets">
-                  <button class="chip-btn" id="simUseCurrent">Usar atual</button>
-                  <button class="chip-btn" id="simUseTodayAvg">Usar média de hoje</button>
-                  <button class="chip-btn" data-simw="280">Jogando (~280W)</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="sim-results">
-              <div class="sim-res-box">
-                <span>Por Dia</span>
-                <strong id="simDayCost">--</strong>
-                <small id="simDayKwh">-- kWh</small>
-              </div>
-              <div class="sim-res-box">
-                <span>Por Semana</span>
-                <strong id="simWeekCost">--</strong>
-                <small id="simWeekKwh">-- kWh</small>
-              </div>
-              <div class="sim-res-box highlight">
-                <span>Por Mês (30d)</span>
-                <strong id="simMonthCost">--</strong>
-                <small id="simMonthKwh">-- kWh</small>
-              </div>
-            </div>
-          </div>
         </div>
 
-        <!-- Relatório Mensal & Comparativo (Reset automático no dia 1) -->
+        <!-- Row 6: Registro Diário Completo -->
         <div class="card">
           <div class="card-header">
-            <div>
-              <div class="card-title">📅 Relatório Mensal &amp; Comparativo (Mês a Mês)</div>
-              <div class="card-sub">O contador do mês atual reinicia automaticamente no dia 1º — os meses encerrados ficam salvos aqui para comparação</div>
-            </div>
-            <div class="btn-group">
-              <span class="badge badge-info" id="monthlyCycleBadge">Ciclo atual</span>
-              <span class="badge badge-muted" id="monthlyDeltaBadge">1º mês</span>
-              <button class="btn btn-ghost btn-sm" id="btnExportMonthlyCsv">📊 Exportar Mensal (CSV)</button>
-            </div>
-          </div>
-
-          <div class="canvas-box md" style="margin-bottom:14px">
-            <canvas id="chartEnergyMonthly"></canvas>
-          </div>
-
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Mês</th>
-                  <th>Dias</th>
-                  <th>Horas Ligado</th>
-                  <th class="num">Média / Pico</th>
-                  <th class="num">Consumo (kWh)</th>
-                  <th class="num">Custo</th>
-                  <th class="num">vs Mês Anterior</th>
-                </tr>
-              </thead>
-              <tbody id="tblMonthlyReports"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">Registro Diário Completo</div>
-              <div class="card-sub">Salvo automaticamente em CSV local</div>
-            </div>
+            <div class="card-title"><span class="p-ico">📄</span> REGISTRO DIÁRIO COMPLETO</div>
+            <span class="card-sub" style="margin-top:0">Salvo automaticamente em CSV local</span>
           </div>
           <div class="table-wrap">
             <table class="data-table">
@@ -956,111 +927,92 @@
         </div>
       </section>
 
-      <!-- VIEW 2B: SAFE ECO & UNDERVOLT TUNING -->
+      <!-- VIEW 2B: SAFE ECO & UNDERVOLT TUNING (Exatamente igual ao protótipo Otimizar) -->
       <section class="view" id="view-tuning">
-        <!-- Live Impact Strip (Antes vs Depois em tempo real) -->
+        <!-- Row 1: 4 Live Impact KPI Cards -->
         <div class="kpi-grid">
           <div class="kpi-card accent-cyan">
             <div class="kpi-head"><span>CONSUMO AGORA</span><span class="kpi-chip cyan" id="tunReasonChip">Manual</span></div>
-            <div class="kpi-value" id="tunLiveWatts">-- W</div>
+            <div class="kpi-value cyan" id="tunLiveWatts">-- W</div>
             <div class="kpi-sub" id="tunSavingsSub">Baseline Stock: coletando...</div>
           </div>
           <div class="kpi-card accent-green">
-            <div class="kpi-head"><span>CPU VCORE / CLOCK</span><span class="kpi-chip green" id="tunEppChip">EPP 0</span></div>
+            <div class="kpi-head"><span>VCORE / CLOCK</span><span class="kpi-chip green" id="tunEppChip">EPP 0</span></div>
             <div class="kpi-value" id="tunLiveVcore">-- V</div>
             <div class="kpi-sub" id="tunLiveClock">Clock: -- GHz</div>
           </div>
           <div class="kpi-card accent-amber">
-            <div class="kpi-head"><span>TEMPERATURAS</span><span class="kpi-chip amber" id="tunThermalBadge">Normal</span></div>
+            <div class="kpi-head"><span>TEMPERATURAS</span><span class="kpi-chip green" id="tunThermalBadge">Estável</span></div>
             <div class="kpi-value" id="tunLiveTemps">--° / --°</div>
-            <div class="kpi-sub">CPU / GPU em tempo real</div>
+            <div class="kpi-sub">CPU / GPU ao vivo</div>
           </div>
           <div class="kpi-card accent-purple">
-            <div class="kpi-head"><span>ECONOMIA ESTIMADA</span><span class="kpi-chip purple">8h/DIA</span></div>
-            <div class="kpi-value" id="tunEstMonthlySave">--</div>
+            <div class="kpi-head"><span>ECONOMIA EST.</span><span class="kpi-chip purple">8H/DIA</span></div>
+            <div class="kpi-value green" id="tunEstMonthlySave">--</div>
             <div class="kpi-sub" id="tunEstWattsSave">Ative Eco para comparar</div>
           </div>
         </div>
 
+        <!-- Row 2: Perfis Certificados (somente os 3 cards limpos como no protótipo) -->
         <div class="card">
           <div class="card-header">
-            <div>
-              <div class="card-title">🛡️ Perfis Seguros de Eficiência &amp; Undervolt Térmico</div>
-              <div class="card-sub">Usa exclusivamente limites certificados do Windows (powercfg / Speed Shift EPP) e drivers oficiais (AMD ADL / NVIDIA) — zero risco de BSOD</div>
-            </div>
-            <button class="btn btn-danger btn-sm" id="btnRestoreStock">↺ Restaurar Padrão de Fábrica</button>
+            <div class="card-title"><span class="p-ico green">🛡️</span> PERFIS CERTIFICADOS (ZERO RISCO DE BSOD)</div>
+            <button class="btn btn-sm" id="btnRestoreStock">↺ Restaurar Padrão de Fábrica</button>
           </div>
 
           <div class="tuning-profiles-grid">
             <button type="button" class="profile-card" id="profStock" data-prof="stock">
               <div class="prof-head"><span class="prof-ico">⚖️</span><strong>Padrão (Stock)</strong></div>
-              <p>Configuração original de fábrica: CPU 100%, EPP 0 (desempenho máximo) e GPU 100% do Power Limit.</p>
+              <p>Configuração original de fábrica: 100% da CPU, EPP 0 e 100% do Power Limit da GPU.</p>
               <span class="prof-meta">CPU 100% • EPP 0 • GPU 100%</span>
             </button>
 
             <button type="button" class="profile-card" id="profEco" data-prof="eco">
-              <div class="prof-head"><span class="prof-ico">🌿</span><strong>Eco Inteligente</strong><span class="status-tag ok">Recomendado</span></div>
-              <p>Speed Shift EPP 65 + Boost Eficiente + GPU -15%: derruba VCore, temperatura e 25–35% do consumo com alta fluidez.</p>
+              <div class="prof-head"><span class="prof-ico">🌿</span><strong>Eco Inteligente</strong><span class="status-tag ok">ATIVO</span></div>
+              <p>Speed Shift EPP 65 + Boost Eficiente + GPU −15%: derruba VCore, calor e consumo com fluidez total.</p>
               <span class="prof-meta">CPU 99% • EPP 65 • GPU 85%</span>
             </button>
 
             <button type="button" class="profile-card" id="profUltra" data-prof="ultra_eco">
               <div class="prof-head"><span class="prof-ico">🤫</span><strong>Ultra Silencioso</strong></div>
-              <p>EPP 90 + Boost Off + Resfriamento Passivo + GPU -25%: ideal para trabalho leve, estudos ou downloads (sem tocar em USB/PCIe).</p>
-              <span class="prof-meta">CPU 85% • EPP 90 • Passivo • GPU 75%</span>
+              <p>EPP 90 + Boost Off + Resfriamento Passivo + GPU −25% (sem PCIe ASPM para proteger periféricos USB).</p>
+              <span class="prof-meta">CPU 85% • EPP 90 • GPU 75%</span>
             </button>
-          </div>
-
-          <!-- Automações Inteligentes -->
-          <div class="toggle-list" style="margin-top:14px">
-            <label class="toggle-row">
-              <input type="checkbox" id="chkAutoEcoOutsideGames" />
-              <span>🎮 <strong>Eco fora de Jogos:</strong> manter em <em>Eco</em> no dia a dia e liberar <em>Stock (100%)</em> automaticamente ao abrir um jogo</span>
-            </label>
-            <div class="toggle-row" style="flex-wrap:wrap">
-              <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
-                <input type="checkbox" id="chkAutoIdleEco" />
-                <span>💤 <strong>Modo Idle (AFK):</strong> entrar em <em>Ultra Silencioso</em> após</span>
-              </label>
-              <input type="number" id="numIdleMins" class="text-input" min="2" max="120" value="10" style="width:68px;padding:4px 8px" />
-              <span>min sem mexer no mouse/teclado (volta na hora ao mexer)</span>
-            </div>
-            <div class="toggle-row" style="flex-wrap:wrap">
-              <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
-                <input type="checkbox" id="chkThermalGuard" />
-                <span>🔥 <strong>Proteção Térmica (Thermal Guard):</strong> aplicar <em>Eco</em> automaticamente se CPU/GPU passar de</span>
-              </label>
-              <input type="number" id="numThermalGuardC" class="text-input" min="65" max="100" value="85" style="width:68px;padding:4px 8px" />
-              <span>°C por 15s (restaura quando esfriar)</span>
-            </div>
           </div>
         </div>
 
+        <!-- Row 3: 2 Colunas — Ajuste Fino (Esq) + Automações Inteligentes (Dir) -->
         <div class="two-col-grid">
           <div class="card">
             <div class="card-header">
-              <div>
-                <div class="card-title">Ajuste Fino Seguro (CPU &amp; GPU Dedicada)</div>
-                <div class="card-sub">GPUs integradas são ignoradas automaticamente por segurança</div>
-              </div>
+              <div class="card-title"><span class="p-ico">🎛️</span> AJUSTE FINO SEGURO (CPU &amp; GPU)</div>
               <span class="badge badge-ok" id="tuningGpuBadge">Verificando GPU...</span>
             </div>
 
-            <div class="sim-controls">
+            <div class="sim-controls" style="margin-bottom:12px">
               <div class="sim-field">
                 <div class="sim-label-row">
-                  <span>Estado Máximo da CPU (PowerCfg)</span>
-                  <strong id="tunCpuPctLabel">100%</strong>
+                  <span>Estado Máximo da CPU (powercfg)</span>
+                  <strong class="cyan" id="tunCpuPctLabel">100%</strong>
                 </div>
                 <input type="range" id="tunCpuPct" min="50" max="100" step="1" value="100" />
               </div>
 
               <div class="sim-field">
                 <div class="sim-label-row">
-                  <span>Speed Shift / CPPC EPP (0 = Máx Perf • 100 = Máx Eco)</span>
-                  <strong id="tunCpuEppLabel">0</strong>
+                  <span>Speed Shift / CPPC EPP</span>
+                  <strong class="cyan" id="tunCpuEppLabel">0</strong>
                 </div>
                 <input type="range" id="tunCpuEpp" min="0" max="100" step="5" value="0" />
+              </div>
+
+              <div class="sim-field" id="tunGpuBox">
+                <div class="sim-label-row">
+                  <span>Power Limit GPU Dedicada (<span id="tunGpuName">--</span>)</span>
+                  <strong class="cyan" id="tunGpuPctLabel">100%</strong>
+                </div>
+                <input type="range" id="tunGpuPct" min="70" max="100" step="5" value="100" />
+                <div class="card-sub" id="tunGpuNote" style="margin-top:4px"></div>
               </div>
 
               <div class="sim-field">
@@ -1074,66 +1026,109 @@
                   <option value="0">Desativado (Máxima economia térmica)</option>
                 </select>
               </div>
-
-              <div class="sim-field" id="tunGpuBox">
-                <div class="sim-label-row">
-                  <span>Power Limit GPU Dedicada (<span id="tunGpuName">--</span>)</span>
-                  <strong id="tunGpuPctLabel">100%</strong>
-                </div>
-                <input type="range" id="tunGpuPct" min="70" max="100" step="5" value="100" />
-                <div class="card-sub" id="tunGpuNote" style="margin-top:6px"></div>
-              </div>
-
-              <div class="toggle-list" style="margin-top:4px">
-                <label class="toggle-row">
-                  <input type="checkbox" id="chkTunPassive" />
-                  <span>Política de Resfriamento Passiva (reduz clock/VCore antes de acelerar fans)</span>
-                </label>
-                <label class="toggle-row">
-                  <input type="checkbox" id="chkTunAspm" />
-                  <span>PCIe ASPM Economia Máxima (avançado — ⚠ pode causar quedas em mouses/periféricos sem fio USB)</span>
-                </label>
-              </div>
             </div>
 
-            <div class="save-bar">
-              <button class="btn btn-primary" id="btnApplyCustomTuning">Aplicar Ajuste Seguro</button>
-              <span class="save-hint" id="tunLastMsg"></span>
-            </div>
+            <button class="btn btn-primary" id="btnApplyCustomTuning" style="width:100%">⚡ Aplicar Ajuste Seguro</button>
+            <div class="save-hint" id="tunLastMsg" style="margin-top:8px;display:block"></div>
           </div>
 
           <div class="card">
             <div class="card-header">
-              <div>
-                <div class="card-title">⚡ Otimização do Próprio VoltPulse</div>
-                <div class="card-sub">Projetado para gastar quase zero CPU, RAM, Disco e Energia</div>
-              </div>
-              <span class="badge badge-ok" id="appMemBadge">RAM: -- MB</span>
+              <div class="card-title"><span class="p-ico purple">🤖</span> AUTOMAÇÕES INTELIGENTES</div>
+              <span class="kpi-chip cyan" id="tunAutoCountChip">ATIVAS</span>
             </div>
-            <ul class="eco-bullets">
-              <li><strong>WebView2 Suspenso na Bandeja:</strong> ao fechar no <code>X</code>, congela o motor gráfico e devolve memória ao Windows.</li>
-              <li><strong>EcoQoS (Eficiência Windows 11):</strong> roda em baixa prioridade nos núcleos de eficiência em segundo plano.</li>
-              <li><strong>Polling Adaptativo:</strong> desacelera para 5s na bandeja e pausa leitura de processos até você reabrir a janela.</li>
-              <li><strong>Proteção de SSD (-90% escritas):</strong> salva o histórico no disco a cada 3 minutos e automaticamente antes de desligar/suspender.</li>
-              <li><strong>AMD ADL &amp; NVIDIA Oficiais:</strong> Power Limit aplicado apenas dentro da faixa certificada da VBIOS (nunca overclock, nunca em GPU integrada).</li>
-              <li><strong>100% Reversível:</strong> nenhum registrador perigoso (MSR/VRM) é modificado; tudo volta ao padrão de fábrica com 1 clique ou ao sair.</li>
-            </ul>
+
+            <div class="switch-stack">
+              <label class="switch-row" style="cursor:pointer">
+                <div>
+                  <strong>🎮 Eco fora de Jogos</strong>
+                  <small>Libera Stock 100% automático ao abrir jogos (BF1, CS2...)</small>
+                </div>
+                <input type="checkbox" id="chkAutoEcoOutsideGames" />
+              </label>
+
+              <div class="switch-row">
+                <div>
+                  <strong>💤 Modo Idle (AFK)</strong>
+                  <small>Ativa Ultra Silencioso ao se afastar e restaura na hora</small>
+                </div>
+                <div class="switch-row-ctrl">
+                  <input type="number" id="numIdleMins" class="compact-input" min="2" max="120" value="10" style="width:54px" title="Minutos" />
+                  <span style="font-size:10.5px;color:var(--text-muted)">min</span>
+                  <input type="checkbox" id="chkAutoIdleEco" />
+                </div>
+              </div>
+
+              <div class="switch-row">
+                <div>
+                  <strong>🔥 Thermal Guard (Proteção Térmica)</strong>
+                  <small>Proteção térmica automática por 15s acima do limite</small>
+                </div>
+                <div class="switch-row-ctrl">
+                  <input type="number" id="numThermalGuardC" class="compact-input" min="65" max="100" value="85" style="width:54px" title="°C" />
+                  <span style="font-size:10.5px;color:var(--text-muted)">°C</span>
+                  <input type="checkbox" id="chkThermalGuard" />
+                </div>
+              </div>
+
+              <label class="switch-row" style="cursor:pointer">
+                <div>
+                  <strong>❄️ Resfriamento Passivo</strong>
+                  <small>Reduz clock/VCore suavemente antes de acelerar ventoinhas</small>
+                </div>
+                <input type="checkbox" id="chkTunPassive" />
+              </label>
+
+              <label class="switch-row" style="cursor:pointer">
+                <div>
+                  <strong>⚠️ PCIe ASPM Avançado (Desligado)</strong>
+                  <small>Mantido OFF por padrão para zero lag em mouse sem fio</small>
+                </div>
+                <input type="checkbox" id="chkTunAspm" />
+              </label>
+            </div>
           </div>
+        </div>
+
+        <!-- Row 4: Otimização do Próprio VoltPulse -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="p-ico green">🍃</span> OTIMIZAÇÃO DO PRÓPRIO VOLTPULSE</div>
+            <span class="badge badge-ok" id="appMemBadge">RAM: -- MB</span>
+          </div>
+          <ul class="eco-bullets">
+            <li><strong>WebView2 Suspenso na Bandeja &amp; Minimizado:</strong> ao fechar no <code>X</code> ou minimizar no <code>_</code>, congela o motor gráfico e devolve memória ao Windows.</li>
+            <li><strong>EcoQoS (Eficiência Windows 11):</strong> roda em baixa prioridade nos núcleos de eficiência em segundo plano com 0% GPU/CPU ocioso.</li>
+            <li><strong>Proteção de SSD (−90% escritas):</strong> salva histórico em lote a cada 3 minutos e automaticamente ao desligar/suspender.</li>
+          </ul>
         </div>
       </section>
 
-      <!-- VIEW 3: THERMALS -->
+      <!-- VIEW 3: SENSORES UNIFICADO (Exatamente igual ao protótipo Sensores: ATX ±5% + Tabela Térmica) -->
       <section class="view" id="view-thermals">
-        <div class="thermal-summary-grid" id="thermalCards"></div>
-
+        <!-- Panel 1: Validação de Trilhas ATX (±5%) & Voltagens -->
         <div class="card">
           <div class="card-header">
-            <div>
-              <div class="card-title">Todos os Sensores de Temperatura</div>
-              <div class="card-sub">CPU, GPU, Placa-mãe e SSD/HD com status térmico</div>
+            <div class="card-title"><span class="p-ico green">🔌</span> VALIDAÇÃO DE TRILHAS ATX (±5%) &amp; VOLTAGENS</div>
+            <div class="btn-group">
+              <span class="badge badge-ok" id="atxSummaryBadge">TODAS DENTRO DA TOLERÂNCIA ATX</span>
+              <div class="sensor-mode-bar">
+                <button type="button" class="sensor-mode-btn active" data-goto="thermals">🌡️ Sensores</button>
+                <button type="button" class="sensor-mode-btn" data-goto="voltages">⚡ Voltagens</button>
+                <button type="button" class="sensor-mode-btn" data-goto="system">🌐 Sistema &amp; Rede</button>
+              </div>
             </div>
+          </div>
+          <div class="volt-rails-grid" id="voltHighlightsUnified"></div>
+        </div>
+
+        <!-- Panel 2: Tabela Completa de Sensores Térmicos & Oscilação (Δ) -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="p-ico amber">🌡️</span> TABELA COMPLETA DE SENSORES TÉRMICOS &amp; OSCILAÇÃO (Δ)</div>
             <div class="filter-bar">
-              <select id="filterTempCat" class="select-input">
+              <span class="badge badge-ok" id="tempMaxBadge">MÁXIMO: --°C</span>
+              <select id="filterTempCat" class="compact-select">
                 <option value="ALL">Todos os componentes</option>
                 <option value="CPU">CPU</option>
                 <option value="GPU">GPU</option>
@@ -1146,35 +1141,42 @@
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Categoria</th>
-                  <th>Hardware</th>
+                  <th>Componente</th>
                   <th>Sensor</th>
-                  <th>Nível Térmico</th>
                   <th class="num">Atual</th>
                   <th class="num">Mín</th>
                   <th class="num">Máx</th>
-                  <th>Status</th>
+                  <th class="num">Δ Oscilação</th>
+                  <th class="num">Status</th>
                 </tr>
               </thead>
               <tbody id="tblTemps"></tbody>
             </table>
           </div>
         </div>
+        <div class="hidden" id="thermalCards"></div>
       </section>
 
-      <!-- VIEW 4: VOLTAGES -->
+      <!-- VIEW 4: VOLTAGES (Todas as trilhas & filtros detalhados) -->
       <section class="view" id="view-voltages">
-        <div class="volt-rails-grid" id="voltHighlights"></div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="p-ico green">🔌</span> VALIDAÇÃO DE TRILHAS ATX (±5%) &amp; VOLTAGENS</div>
+            <div class="sensor-mode-bar">
+              <button type="button" class="sensor-mode-btn" data-goto="thermals">🌡️ Sensores</button>
+              <button type="button" class="sensor-mode-btn active" data-goto="voltages">⚡ Voltagens</button>
+              <button type="button" class="sensor-mode-btn" data-goto="system">🌐 Sistema &amp; Rede</button>
+            </div>
+          </div>
+          <div class="volt-rails-grid" id="voltHighlights"></div>
+        </div>
 
         <div class="card">
           <div class="card-header">
-            <div>
-              <div class="card-title">Monitor Completo de Voltagens (V)</div>
-              <div class="card-sub">Trilhas da placa-mãe (+12V, +5V, +3.3V, VCore), VIDs da CPU e tensão da GPU</div>
-            </div>
+            <div class="card-title"><span class="p-ico">⚡</span> MONITOR COMPLETO DE VOLTAGENS (V)</div>
             <div class="filter-bar">
               <input type="text" id="searchVoltage" class="text-input" placeholder="Buscar sensor..." />
-              <select id="filterVoltCat" class="select-input">
+              <select id="filterVoltCat" class="compact-select">
                 <option value="ALL">Todos os componentes</option>
                 <option value="Placa-mãe">Placa-mãe</option>
                 <option value="CPU">CPU</option>
@@ -1212,6 +1214,16 @@
 
       <!-- VIEW 5: SYSTEM & FANS -->
       <section class="view" id="view-system">
+        <div class="card" style="padding:10px 14px">
+          <div class="card-header" style="margin-bottom:0;align-items:center">
+            <div class="card-title"><span class="p-ico">🌐</span> SISTEMA, PROCESSOS, VENTOINHAS &amp; REDE</div>
+            <div class="sensor-mode-bar">
+              <button type="button" class="sensor-mode-btn" data-goto="thermals">🌡️ Sensores</button>
+              <button type="button" class="sensor-mode-btn" data-goto="voltages">⚡ Voltagens</button>
+              <button type="button" class="sensor-mode-btn active" data-goto="system">🌐 Sistema &amp; Rede</button>
+            </div>
+          </div>
+        </div>
         <div class="sys-specs-grid" id="sysSpecsGrid"></div>
 
         <div class="card">
@@ -1289,164 +1301,185 @@
         </div>
       </section>
 
-      <!-- VIEW 5B: FERRAMENTAS (Central de Ferramentas & Blindagem — 3x2 Grid) -->
+      <!-- VIEW 5B: FERRAMENTAS (Exatamente igual ao protótipo — 1 painel unificado com 6 módulos) -->
       <section class="view" id="view-tools">
-        <div class="tools-grid">
-          <div class="card tool-card">
-            <div class="tool-body">
-              <div class="tool-head">
-                <div class="tool-head-left">
-                  <div class="tool-ico cyan">📌</div>
-                  <strong>Mini Widget HUD + FPS</strong>
-                </div>
-                <span class="badge badge-muted" id="toolOverlayStatus">Desativado</span>
-              </div>
-              <p>Barra compacta sempre no topo com FPS seguro (ETW), Watts, CPU, GPU e RAM. Clique direito no widget para alternar <strong>Vertical</strong>, <strong>Auto-ocultar</strong> ou <strong>Transparência</strong>.</p>
-              <button type="button" class="btn btn-primary btn-sm" id="btnToolOverlay">Ativar / Ocultar Mini Widget</button>
-            </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="p-ico">🧰</span> CENTRAL DE FERRAMENTAS &amp; BLINDAGEM</div>
+            <span class="kpi-chip cyan">6 MÓDULOS NATIVOS</span>
           </div>
 
-          <div class="card tool-card">
-            <div class="tool-body">
-              <div class="tool-head">
-                <div class="tool-head-left">
-                  <div class="tool-ico green">🖱️</div>
-                  <strong>Blindagem USB &amp; Mouse</strong>
+          <div class="tools-grid">
+            <div class="tool-tile">
+              <div>
+                <div class="tool-top">
+                  <span class="tool-name">📌 Mini Widget HUD + FPS</span>
+                  <span class="badge badge-muted" id="toolOverlayStatus">Desativado</span>
                 </div>
-                <span class="badge badge-ok" id="toolUsbStatus">Pronto</span>
+                <p>Overlay 32-bit anti-aliased sempre no topo, modo Vertical/Auto-Ocultar, click-through em jogos e contador de FPS 100% seguro via ETW.</p>
               </div>
-              <p>Desativa suspensão seletiva USB, desligamento automático dos Hubs/Receptores USB, PCIe ASPM e varredura agressiva de Wi-Fi 2,4 GHz para eliminar travamentos em jogos.</p>
-              <button type="button" class="btn btn-primary btn-sm" id="btnToolUsbShield">🛡️ Blindar USB &amp; Mouse Agora</button>
+              <button type="button" class="btn btn-primary" id="btnToolOverlay" style="width:100%">Ativar / Ocultar HUD</button>
             </div>
-          </div>
 
-          <div class="card tool-card">
-            <div class="tool-body">
-              <div class="tool-head">
-                <div class="tool-head-left">
-                  <div class="tool-ico green">🎮</div>
-                  <strong>Medidor de Sessão / Jogo</strong>
+            <div class="tool-tile">
+              <div>
+                <div class="tool-top">
+                  <span class="tool-name">🖱️ Blindagem USB &amp; Mouse</span>
+                  <span class="badge badge-ok" id="toolUsbStatus">Pronto</span>
                 </div>
-                <span class="badge badge-muted" id="toolSessStatus">Parado</span>
+                <p>Desativa suspensão seletiva USB, desligamento dos Hubs/Receptores, PCIe ASPM e varredura agressiva de Wi-Fi 2,4 GHz em 1 clique.</p>
               </div>
-              <p>Calcule exatamente quanto uma partida, renderização ou turno de trabalho custou em Reais, kWh e pico térmico.</p>
-              <button type="button" class="btn btn-ghost btn-sm" data-goto="energy">Abrir Medidor →</button>
+              <button type="button" class="btn btn-green" id="btnToolUsbShield" style="width:100%">🛡️ Blindar USB &amp; Mouse</button>
             </div>
-          </div>
 
-          <div class="card tool-card">
-            <div class="tool-body">
-              <div class="tool-head">
-                <div class="tool-head-left">
-                  <div class="tool-ico amber">🧮</div>
-                  <strong>Simulador de Conta de Luz</strong>
+            <div class="tool-tile">
+              <div>
+                <div class="tool-top">
+                  <span class="tool-name">🎮 Medidor de Sessão / Jogo</span>
+                  <span class="badge badge-muted" id="toolSessStatus">Parado</span>
                 </div>
-                <span class="badge badge-ok" id="toolTariffBadge">-- /kWh</span>
+                <p>Mede quanto cada partida ou turno de trabalho gastou exatamente em Reais, kWh e picos térmicos de CPU/GPU.</p>
               </div>
-              <p>Simule quantos Reais seu PC gasta por dia, semana e mês ajustando horas de uso e potência média.</p>
-              <button type="button" class="btn btn-ghost btn-sm" data-goto="energy">Abrir Simulador →</button>
+              <button type="button" class="btn" data-goto="energy" style="width:100%">▶ Iniciar Sessão / Simulador</button>
             </div>
-          </div>
 
-          <div class="card tool-card">
-            <div class="tool-body">
-              <div class="tool-head">
-                <div class="tool-head-left">
-                  <div class="tool-ico cyan">🔌</div>
-                  <strong>API JSON Local Blindada</strong>
+            <div class="tool-tile">
+              <div>
+                <div class="tool-top">
+                  <span class="tool-name">🔌 API JSON Local Blindada</span>
+                  <span class="badge badge-muted" id="toolApiStatus">Desativada</span>
                 </div>
-                <span class="badge badge-muted" id="toolApiStatus">Desativada</span>
+                <p>Endpoint 127.0.0.1 protegido contra DNS Rebinding/CORS aberto para Home Assistant, Stream Deck ou OBS.</p>
               </div>
-              <p>Endpoint 127.0.0.1 protegido contra DNS Rebinding/CORS aberto para integrar a telemetria ao vivo com <strong>Home Assistant</strong> ou <strong>Stream Deck</strong>.</p>
-              <button type="button" class="btn btn-ghost btn-sm" id="btnToolToggleApi">Ativar / Desativar API</button>
+              <button type="button" class="btn" id="btnToolToggleApi" style="width:100%">Alternar API Local</button>
             </div>
-          </div>
 
-          <div class="card tool-card">
-            <div class="tool-body">
-              <div class="tool-head">
-                <div class="tool-head-left">
-                  <div class="tool-ico purple">📊</div>
-                  <strong>Exportar Histórico (CSV)</strong>
+            <div class="tool-tile">
+              <div>
+                <div class="tool-top">
+                  <span class="tool-name">📋 Novidades &amp; Exportação CSV</span>
+                  <span class="kpi-chip cyan" id="toolTariffBadge">v1.0.7</span>
                 </div>
-                <span class="badge badge-muted">Excel / Planilhas</span>
+                <p>Reveja o histórico de novidades de cada versão ou exporte seus registros diários e mensais em CSV para Excel.</p>
               </div>
-              <p>Exporte todos os registros diários de consumo em kWh, custo, média e pico de Watts para abrir no Excel.</p>
-              <div class="btn-group">
-                <button type="button" class="btn btn-ghost btn-sm" id="btnToolExportCsv">Exportar CSV</button>
-                <button type="button" class="btn btn-ghost btn-sm" id="btnToolOpenFolder">Abrir Pasta</button>
+              <div class="btn-group" style="width:100%">
+                <button type="button" class="btn" id="btnToolShowReleaseNotes" style="flex:1">Ver Novidades</button>
+                <button type="button" class="btn" id="btnToolExportCsv">CSV</button>
+                <button type="button" class="btn" id="btnToolOpenFolder" title="Abrir pasta de dados">📁</button>
               </div>
             </div>
-          </div>
 
-          <div class="card tool-card" style="grid-column:1 / -1">
-            <div class="tool-body">
-              <div class="tool-head">
-                <div class="tool-head-left">
-                  <div class="tool-ico green">🩺</div>
-                  <strong>Diagnóstico, PawnIO, Novidades &amp; Atualizações (SHA-256)</strong>
+            <div class="tool-tile">
+              <div>
+                <div class="tool-top">
+                  <span class="tool-name">🩺 PawnIO &amp; Atualizações</span>
+                  <span class="badge badge-ok" id="toolPawnStatus">SHA-256 ✓</span>
                 </div>
-                <span class="badge badge-ok" id="toolPawnStatus">Verificando</span>
+                <p>Verifica driver assinado PawnIO e baixa updates oficiais do GitHub validando checksum SHA-256 automaticamente.</p>
+                <label style="display:flex;align-items:center;gap:7px;margin-top:8px;font-size:11px;color:var(--text-muted);cursor:pointer">
+                  <input type="checkbox" id="setAutoUpdates" style="accent-color:var(--cyan)" />
+                  <span>Verificar atualizações automaticamente ao abrir</span>
+                </label>
               </div>
-              <p>Confira privilégios de Administrador, driver assinado PawnIO, reveja o resumo das novidades da versão e busque atualizações oficiais no GitHub com verificação obrigatória de checksum SHA-256.</p>
-              <div class="btn-group">
-                <button type="button" class="btn btn-primary btn-sm" id="btnToolCheckUpd">🔄 Verificar Atualizações</button>
-                <button type="button" class="btn btn-ghost btn-sm" id="btnToolShowReleaseNotes">📋 Ver Novidades</button>
-                <button type="button" class="btn btn-ghost btn-sm" id="btnToolInstallDeps">Verificar PawnIO</button>
+              <div class="btn-group" style="width:100%">
+                <button type="button" class="btn btn-primary" id="btnToolCheckUpd" style="flex:1">🔄 Checar Atualizações</button>
+                <button type="button" class="btn" id="btnToolInstallDeps" title="Instalar / Verificar Driver PawnIO">PawnIO</button>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- VIEW 6: SETTINGS -->
+      <!-- VIEW 6: SETTINGS (Exatamente igual ao protótipo — SEM verificação de atualização duplicada!) -->
       <section class="view" id="view-settings">
         <div class="settings-grid">
+          <!-- COLUNA ESQUERDA: ENERGIA, TARIFA & FONTE -->
           <div class="card">
             <div class="card-header">
-              <div>
-                <div class="card-title" data-i18n="set_energy_title">Tarifa, Moeda &amp; Estimativa na Tomada</div>
-                <div class="card-sub" data-i18n="set_energy_sub">Adapte automaticamente à moeda do seu país ou personalize</div>
-              </div>
-              <button class="btn btn-ghost btn-sm" id="btnAutoLocale" data-i18n="btn_auto_locale">Auto-detectar do Windows</button>
+              <div class="card-title"><span class="p-ico amber">⚡</span> ENERGIA, TARIFA &amp; FONTE</div>
+              <button class="btn btn-sm" id="btnAutoLocale" data-i18n="btn_auto_locale">🌐 Auto-detectar</button>
             </div>
 
-            <div class="form-grid">
-              <label class="form-field">
-                <span>País / Moeda (Presets globais)</span>
-                <select id="setCurrencyPreset" class="select-input full"></select>
-              </label>
+            <div class="switch-stack">
+              <div class="switch-row">
+                <div>
+                  <strong>País / Moeda</strong>
+                  <small>Presets globais + símbolo customizável</small>
+                </div>
+                <div class="switch-row-ctrl">
+                  <select id="setCurrencyPreset" class="compact-select" style="width:142px"></select>
+                  <input type="text" id="setCurrency" maxlength="6" placeholder="R$" class="compact-input" style="width:52px;text-align:center" />
+                </div>
+              </div>
 
-              <label class="form-field">
-                <span>Símbolo da moeda (customizável)</span>
-                <input type="text" id="setCurrency" maxlength="6" placeholder="R$" />
-              </label>
+              <div class="switch-row">
+                <div>
+                  <strong>Tarifa de Energia (por kWh)</strong>
+                  <small>Valor real da conta de luz com impostos</small>
+                </div>
+                <div class="switch-row-ctrl">
+                  <input type="number" id="setTariff" step="0.01" min="0.001" max="5000" class="compact-input" style="width:92px" />
+                  <span style="font-size:10.5px;color:var(--text-muted)">/ kWh</span>
+                </div>
+              </div>
 
-              <label class="form-field" style="grid-column:span 2">
-                <span>Tarifa de energia elétrica (por kWh)</span>
-                <input type="number" id="setTariff" step="0.01" min="0.001" max="5000" />
-              </label>
-
-              <label class="form-field" style="grid-column:span 2">
-                <span>Eficiência da fonte PSU (%)</span>
-                <input type="number" id="setPsuEff" step="1" min="50" max="99" />
-                <div class="preset-row">
+              <div class="switch-row" style="flex-direction:column;align-items:stretch;gap:7px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+                  <div>
+                    <strong>Eficiência da Fonte (PSU)</strong>
+                    <small>80 Plus White / Bronze / Gold / Platinum</small>
+                  </div>
+                  <div class="switch-row-ctrl">
+                    <input type="number" id="setPsuEff" step="1" min="50" max="99" class="compact-input" style="width:72px" />
+                    <span style="font-size:10.5px;color:var(--text-muted)">%</span>
+                  </div>
+                </div>
+                <div class="preset-row" style="margin-top:0">
                   <button type="button" class="chip-btn" data-set-eff="80">80+ White (80%)</button>
                   <button type="button" class="chip-btn" data-set-eff="85">Bronze (85%)</button>
                   <button type="button" class="chip-btn" data-set-eff="90">Gold (90%)</button>
                   <button type="button" class="chip-btn" data-set-eff="92">Platinum (92%)</button>
                 </div>
-              </label>
+              </div>
 
-              <label class="form-field" style="grid-column:span 2">
-                <span>Consumo base extra (W) — Placa-mãe, RAM, SSD, fans, monitor</span>
-                <input type="number" id="setBaseWatts" step="5" min="0" max="500" />
-                <div class="preset-row">
+              <div class="switch-row" style="flex-direction:column;align-items:stretch;gap:7px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+                  <div>
+                    <strong>Consumo Base Extra</strong>
+                    <small>Placa-mãe, RAM, SSD, fans + monitor</small>
+                  </div>
+                  <div class="switch-row-ctrl">
+                    <input type="number" id="setBaseWatts" step="5" min="0" max="500" class="compact-input" style="width:72px" />
+                    <span style="font-size:10.5px;color:var(--text-muted)">W</span>
+                  </div>
+                </div>
+                <div class="preset-row" style="margin-top:0">
                   <button type="button" class="chip-btn" data-set-base="30">Só Gabinete (30W)</button>
                   <button type="button" class="chip-btn" data-set-base="60">+1 Monitor (60W)</button>
                   <button type="button" class="chip-btn" data-set-base="90">+2 Monitores (90W)</button>
                 </div>
-              </label>
+              </div>
+
+              <div class="switch-row">
+                <div>
+                  <strong>Ciclo Mensal Automático</strong>
+                  <small>Zera o mês no dia 1º e arquiva relatório</small>
+                </div>
+                <span class="badge badge-ok">ATIVO</span>
+              </div>
+
+              <div class="switch-row">
+                <div>
+                  <strong>Meta Mensal &amp; Limites Térmicos</strong>
+                  <small>Alerta de gasto (0 = off) • Atenção / Crítico (°C) • Polling (s)</small>
+                </div>
+                <div class="switch-row-ctrl">
+                  <input type="number" id="setBudget" step="5" min="0" max="1000000" class="compact-input" style="width:62px" title="Meta mensal" />
+                  <input type="number" id="setTempWarn" step="1" min="40" max="100" class="compact-input" style="width:52px" title="Temp Atenção °C" />
+                  <input type="number" id="setTempCrit" step="1" min="50" max="110" class="compact-input" style="width:52px" title="Temp Crítica °C" />
+                  <input type="number" id="setInterval" step="1" min="1" max="30" class="compact-input" style="width:46px" title="Polling (s)" />
+                </div>
+              </div>
             </div>
 
             <div class="formula-box">
@@ -1454,152 +1487,119 @@
             </div>
           </div>
 
+          <!-- COLUNA DIREITA: APARÊNCIA, PERFORMANCE & SEGURANÇA -->
           <div class="card">
             <div class="card-header">
-              <div>
-                <div class="card-title" data-i18n="set_behav_title">Alertas, Idioma &amp; Comportamento</div>
-                <div class="card-sub" data-i18n="set_behav_sub">Personalize limites térmicos, tema, idioma e inicialização</div>
+              <div class="card-title"><span class="p-ico purple">🎨</span> APARÊNCIA, PERFORMANCE &amp; SEGURANÇA</div>
+              <span class="badge badge-ok">0% IDLE</span>
+            </div>
+
+            <div class="switch-stack">
+              <div class="theme-picker" id="themePicker">
+                <button type="button" class="theme-swatch" data-theme-val="dark"><span class="sw-dot" style="background:linear-gradient(135deg,#0c1322,#38bdf8)"></span>Obsidian Cyan</button>
+                <button type="button" class="theme-swatch" data-theme-val="midnight"><span class="sw-dot" style="background:linear-gradient(135deg,#000,#a78bfa)"></span>OLED Midnight</button>
+                <button type="button" class="theme-swatch" data-theme-val="emerald"><span class="sw-dot" style="background:linear-gradient(135deg,#0a1914,#34d399)"></span>Emerald</button>
+                <button type="button" class="theme-swatch" data-theme-val="amber"><span class="sw-dot" style="background:linear-gradient(135deg,#18100a,#fbbf24)"></span>Sunset Amber</button>
+                <button type="button" class="theme-swatch" data-theme-val="cyberpunk"><span class="sw-dot" style="background:linear-gradient(135deg,#140a24,#f472b6)"></span>Cyber Neon</button>
+                <button type="button" class="theme-swatch" data-theme-val="light"><span class="sw-dot" style="background:linear-gradient(135deg,#e2e8f0,#0284c7)"></span>Clean Light</button>
+              </div>
+              <select id="setTheme" class="hidden">
+                <option value="dark">Obsidian Cyan</option>
+                <option value="midnight">OLED Midnight</option>
+                <option value="cyberpunk">Cyber Neon</option>
+                <option value="emerald">Emerald</option>
+                <option value="amber">Sunset Amber</option>
+                <option value="light">Clean Light</option>
+              </select>
+
+              <div class="switch-row">
+                <div>
+                  <strong>Tela Inicial Padrão</strong>
+                  <small>Abre direto no Command Center ao iniciar</small>
+                </div>
+                <select id="setStartView" class="compact-select">
+                  <option value="monitor">Command Center</option>
+                  <option value="scan">Central Verificar</option>
+                </select>
+              </div>
+
+              <div class="switch-row">
+                <div>
+                  <strong>Idioma &amp; Ícone na Bandeja</strong>
+                  <small>Interface e indicador dinâmico na bandeja do Windows</small>
+                </div>
+                <div class="switch-row-ctrl">
+                  <select id="setLang" class="compact-select" style="width:128px"></select>
+                  <select id="setTrayMode" class="compact-select" style="width:124px">
+                    <option value="logo">⚡ Logo</option>
+                    <option value="cpu_temp">🌡️ CPU °C</option>
+                    <option value="watts">🔌 Watts</option>
+                  </select>
+                </div>
+              </div>
+
+              <label class="switch-row" style="cursor:pointer">
+                <div>
+                  <strong>Suspender WebView2 + EcoQoS</strong>
+                  <small>0% GPU/CPU minimizado ou na bandeja • −90% escritas no SSD</small>
+                </div>
+                <input type="checkbox" id="setUltraLowBg" />
+              </label>
+
+              <label class="switch-row" style="cursor:pointer">
+                <div>
+                  <strong>Iniciar com o Windows (sem UAC)</strong>
+                  <small>Agendador de tarefas minimizado na bandeja</small>
+                </div>
+                <input type="checkbox" id="setStartWin" />
+              </label>
+
+              <label class="switch-row" style="cursor:pointer">
+                <div>
+                  <strong>Minimizar na bandeja ao fechar (X)</strong>
+                  <small>Continua registrando consumo diário/mensal em segundo plano</small>
+                </div>
+                <input type="checkbox" id="setMinTray" />
+              </label>
+
+              <label class="switch-row" style="cursor:pointer">
+                <div>
+                  <strong>🎮 Modo Jogo Automático + Alertas Windows</strong>
+                  <small>Libera performance em jogos e alerta temperatura/ATX ±5%</small>
+                </div>
+                <div class="switch-row-ctrl">
+                  <input type="checkbox" id="setAutoGame" title="Modo Jogo Automático" />
+                  <input type="checkbox" id="setAlerts" title="Alertas do Windows" />
+                </div>
+              </label>
+
+              <div class="switch-row" style="flex-direction:column;align-items:stretch;gap:7px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+                  <div>
+                    <strong>Opções Avançadas &amp; API Local</strong>
+                    <small id="apiUrlHint">http://127.0.0.1:48731/api/telemetry</small>
+                  </div>
+                  <div class="switch-row-ctrl">
+                    <span style="font-size:10px;color:var(--text-muted)">Porta</span>
+                    <input type="number" id="setApiPort" step="1" min="1024" max="65535" class="compact-input" style="width:66px" title="Porta API Local" />
+                  </div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--text-muted)">
+                  <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="setLocalApi" /> API</label>
+                  <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="setShowOverlay" /> HUD</label>
+                  <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="setAutoOverlayGame" /> HUD em Jogos</label>
+                  <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="setQuietStart" /> Quieto</label>
+                  <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="setRestoreStockExit" /> Stock ao Sair</label>
+                </div>
               </div>
             </div>
 
-            <div class="form-grid">
-              <label class="form-field">
-                <span>Temperatura de Atenção (°C)</span>
-                <input type="number" id="setTempWarn" step="1" min="40" max="100" />
-              </label>
-
-              <label class="form-field">
-                <span>Temperatura Crítica (°C)</span>
-                <input type="number" id="setTempCrit" step="1" min="50" max="110" />
-              </label>
-
-              <label class="form-field" style="grid-column:span 1">
-                <span>Intervalo de leitura (s)</span>
-                <input type="number" id="setInterval" step="1" min="1" max="30" />
-              </label>
-
-              <label class="form-field" style="grid-column:span 2">
-                <span>Tema visual / Theme</span>
-                <div class="theme-picker" id="themePicker">
-                  <button type="button" class="theme-swatch" data-theme-val="dark"><span class="sw-dot" style="background:linear-gradient(135deg,#0f172a,#38bdf8)"></span>Dark Slate</button>
-                  <button type="button" class="theme-swatch" data-theme-val="midnight"><span class="sw-dot" style="background:linear-gradient(135deg,#05070b,#22d3ee)"></span>OLED Midnight</button>
-                  <button type="button" class="theme-swatch" data-theme-val="cyberpunk"><span class="sw-dot" style="background:linear-gradient(135deg,#130724,#f43f5e)"></span>Cyber Neon</button>
-                  <button type="button" class="theme-swatch" data-theme-val="emerald"><span class="sw-dot" style="background:linear-gradient(135deg,#071612,#10b981)"></span>Emerald</button>
-                  <button type="button" class="theme-swatch" data-theme-val="amber"><span class="sw-dot" style="background:linear-gradient(135deg,#17120e,#f59e0b)"></span>Sunset Carbon</button>
-                  <button type="button" class="theme-swatch" data-theme-val="light"><span class="sw-dot" style="background:linear-gradient(135deg,#f8fafc,#0284c7)"></span>Clean Light</button>
-                </div>
-                <select id="setTheme" class="hidden">
-                  <option value="dark">Dark Slate</option>
-                  <option value="midnight">OLED Midnight</option>
-                  <option value="cyberpunk">Cyber Neon</option>
-                  <option value="emerald">Forest Emerald</option>
-                  <option value="amber">Sunset Carbon</option>
-                  <option value="light">Clean Light</option>
-                </select>
-              </label>
-
-              <label class="form-field" style="grid-column:span 1">
-                <span>Tela inicial ao abrir</span>
-                <select id="setStartView" class="select-input full">
-                  <option value="monitor">🖥 Command Center / Monitor (Padrão)</option>
-                  <option value="scan">🔍 Central Verificar (1 Clique)</option>
-                </select>
-              </label>
-
-              <label class="form-field" style="grid-column:span 1">
-                <span>Idioma / Language</span>
-                <select id="setLang" class="select-input full"></select>
-              </label>
-
-              <label class="form-field" style="grid-column:span 1">
-                <span>Ícone na Bandeja (Tray)</span>
-                <select id="setTrayMode" class="select-input full">
-                  <option value="logo">⚡ Logo VoltPulse</option>
-                  <option value="cpu_temp">🌡️ Temperatura CPU (°C)</option>
-                  <option value="watts">🔌 Potência Atual (W)</option>
-                </select>
-              </label>
-
-              <label class="form-field" style="grid-column:span 1">
-                <span>Meta mensal — alerta (0 = off)</span>
-                <input type="number" id="setBudget" step="5" min="0" max="1000000" />
-              </label>
-
-              <label class="form-field" style="grid-column:span 1">
-                <span>Porta API Local (Home Assistant / Stream Deck)</span>
-                <input type="number" id="setApiPort" step="1" min="1024" max="65535" />
-              </label>
-            </div>
-
-            <div class="toggle-list">
-              <label class="toggle-row">
-                <input type="checkbox" id="setAutoGame" />
-                <span>🎮 Modo Jogo Automático — inicia medição de sessão e silencia avisos ao abrir jogos</span>
-              </label>
-              <label class="toggle-row">
-                <input type="checkbox" id="setAutoOverlayGame" />
-                <span>🖥️ Abrir Mini Widget Flutuante (Overlay) automaticamente durante jogos</span>
-              </label>
-              <label class="toggle-row">
-                <input type="checkbox" id="setQuietStart" />
-                <span>🤫 Modo Quieto em segundo plano (sem balões ao iniciar ou minimizar na bandeja)</span>
-              </label>
-              <label class="toggle-row">
-                <input type="checkbox" id="setAlerts" />
-                <span>🔔 Alertas do Windows (temperatura crítica, voltagem ATX ±5% e meta mensal)</span>
-              </label>
-              <label class="toggle-row">
-                <input type="checkbox" id="setShowOverlay" />
-                <span>📌 Exibir Mini Widget Flutuante (Overlay sempre no topo)</span>
-              </label>
-              <label class="toggle-row">
-                <input type="checkbox" id="setMinTray" />
-                <span>Minimizar para a bandeja do sistema ao fechar (X)</span>
-              </label>
-              <label class="toggle-row">
-                <input type="checkbox" id="setStartWin" />
-                <span>Iniciar junto com o Windows sem pop-up UAC (Agendador de Tarefas)</span>
-              </label>
-              <label class="toggle-row">
-                <input type="checkbox" id="setLocalApi" />
-                <span>🔌 Ativar API JSON Local (<code id="apiUrlHint">http://127.0.0.1:48731/api/telemetry</code>)</span>
-              </label>
-              <label class="toggle-row">
-                <input type="checkbox" id="setAutoUpdates" />
-                <span>🔄 Verificar atualizações automaticamente no GitHub</span>
-              </label>
-              <label class="toggle-row">
-                <input type="checkbox" id="setRestoreStockExit" />
-                <span>🛡️ Restaurar perfil de energia padrão (Stock) ao encerrar o VoltPulse</span>
-              </label>
-              <label class="toggle-row">
-                <input type="checkbox" id="setUltraLowBg" />
-                <span>🍃 Modo Ultra-Leve na bandeja (suspende WebView2, EcoQoS e reduz escritas no SSD)</span>
-              </label>
-            </div>
-
-            <div class="save-bar">
+            <div class="save-bar" style="margin-top:12px">
               <button class="btn btn-primary" id="btnSaveSettings" data-i18n="btn_save">Salvar Configurações</button>
               <span class="save-hint" id="saveHint"></span>
-            </div>
-          </div>
-        </div>
-
-        <div class="card diag-card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">Diagnóstico &amp; Sobre o VoltPulse</div>
-              <div class="card-sub">Informações úteis para suporte e uso open-source</div>
-            </div>
-          </div>
-          <div class="diag-grid">
-            <div><span class="muted">Privilégios:</span> <strong id="diagAdmin">--</strong></div>
-            <div><span class="muted">Driver PawnIO:</span> <strong id="diagPawn">--</strong></div>
-            <div><span class="muted">Pasta de dados:</span> <code id="diagDataDir">--</code></div>
-            <div>
-              <button class="btn btn-primary btn-sm" id="btnCheckUpdates">🔄 Verificar Atualizações</button>
-              <button class="btn btn-ghost btn-sm" id="btnInstallDeps">Instalar / Verificar Dependências</button>
-              <button class="btn btn-ghost btn-sm" id="btnPawnLink">Site PawnIO ↗</button>
+              <span class="hidden" id="diagAdmin"></span>
+              <span class="hidden" id="diagPawn"></span>
+              <span class="hidden" id="diagDataDir"></span>
             </div>
           </div>
         </div>
@@ -1628,7 +1628,7 @@
     <div class="modal-card release-modal-card">
       <div class="rn-header">
         <div class="rn-badge-row">
-          <span class="badge badge-ok" id="rnVersionBadge">v1.0.6</span>
+          <span class="badge badge-ok" id="rnVersionBadge">v1.0.7</span>
           <span class="rn-upgrade-tag hidden" id="rnUpgradeTag">Atualizado</span>
         </div>
         <button type="button" class="rn-close-btn" id="btnRnClose" title="Fechar">✕</button>
