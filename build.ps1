@@ -1,7 +1,7 @@
 ﻿param(
     [switch]$ReleaseZip,
     [switch]$Installer,
-    [string]$Version = "1.0.7"
+    [string]$Version = "1.0.8"
 )
 
 $ErrorActionPreference = "Stop"

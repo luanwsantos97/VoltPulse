@@ -17,7 +17,7 @@ namespace PcPowerMonitor
 {
     public class MainForm : Form
     {
-        public const string AppVersion = "1.0.7";
+        public const string AppVersion = "1.0.8";
 
         private HardwareMonitorService _monitor;
         private bool _monitorInitializing;

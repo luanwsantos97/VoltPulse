@@ -354,7 +354,7 @@
       el.style.cursor = "pointer";
       el.title = "Ver novidades desta versão";
       el.addEventListener("click", () => {
-        const ver = (state.payload && state.payload.AppVersion) || "1.0.7";
+        const ver = (state.payload && state.payload.AppVersion) || "1.0.8";
         openReleaseNotesModal(ver, "", false);
       });
     }
@@ -362,6 +362,22 @@
 
   // ==================== NOVIDADES DA VERSÃO (EXIBIDO APÓS ATUALIZAR) ====================
   const RELEASE_NOTES_CATALOG = {
+    "1.0.8": {
+      titlePt: "📐 Novidades do VoltPulse v1.0.8 — Escala Fluida em Tela Cheia",
+      titleEn: "📐 What's New in VoltPulse v1.0.8 — Full-Screen Fluid Scaling",
+      subPt: "Command Center e Central Verificar agora preenchem 100% da janela maximizada com tipografia, anéis e gráficos maiores e mais legíveis.",
+      subEn: "Command Center and Verify Hub now fill 100% of maximized windows with larger, more readable gauges, typography, and charts.",
+      itemsPt: [
+        "🖥️ <strong>Preenchimento 100% em Tela Cheia (1080p / 1440p):</strong> eliminada a área vazia na base quando o VoltPulse está maximizado — todos os painéis crescem proporcionalmente.",
+        "🔎 <strong>Tipografia, Anel de Saúde e Matriz 12-Células Maiores:</strong> leitura mais confortável em monitores grandes, com gráfico de rede e barras de 30 dias mais altos.",
+        "🌀 <strong>Faixa de Ventoinhas Inteligente:</strong> prioriza ventoinhas ativas, evita duplicar % e RPM da GPU e mantém tudo alinhado em uma única linha limpa."
+      ],
+      itemsEn: [
+        "🖥️ <strong>100% Full-Screen Viewport Fill (1080p / 1440p):</strong> eliminated empty bottom space when maximized — every panel scales fluidly.",
+        "🔎 <strong>Larger Gauges, Typography & 12-Cell Matrix:</strong> crisp readability on large displays with taller network wave and 30-day bar strip.",
+        "🌀 <strong>Smart Fan Strip:</strong> prioritizes active fans, avoids duplicate GPU %/RPM entries, and stays neatly on a single row."
+      ]
+    },
     "1.0.7": {
       titlePt: "✨ Novidades do VoltPulse v1.0.7 — Alinhamento Pixel-a-Pixel do Redesign",
       titleEn: "✨ What's New in VoltPulse v1.0.7 — Pixel-Perfect Redesign Alignment",
@@ -449,7 +465,7 @@
     const modal = $("releaseNotesModal");
     if (!modal) return;
     const isEn = state.lang === "en-US";
-    const cleanVer = String(version || "1.0.7").replace(/^v/i, "");
+    const cleanVer = String(version || "1.0.8").replace(/^v/i, "");
     const entry = RELEASE_NOTES_CATALOG[cleanVer] || {
       titlePt: `🎉 Novidades do VoltPulse v${cleanVer}`,
       titleEn: `🎉 What's New in VoltPulse v${cleanVer}`,
@@ -1626,25 +1642,33 @@
     if ($("ccHwSource")) $("ccHwSource").textContent = tu.GpuControlBackend && tu.GpuControlBackend !== "none"
       ? `via PawnIO + ${tu.DedicatedGpuVendor}` : "via PawnIO";
 
-    // Spinning Fans (up to 6 real fans)
+    // Spinning Fans (up to 6 real fans — prefer RPM, avoid duplicating GPU % when RPM exists)
     const fanStrip = $("ccFanStrip");
     if (fanStrip) {
-      const fans = (t.Fans || []).slice(0, 6);
+      const allFans = (t.Fans || []).filter((f) => f && f.SensorName);
+      const hasGpuRpm = allFans.some((f) => f.HardwareType === "GPU" && f.Unit === "RPM" && (f.Value || 0) > 0);
+      const filteredFans = allFans.filter((f) => !(hasGpuRpm && f.HardwareType === "GPU" && f.Unit === "%"));
+      const activeFans = filteredFans.filter((f) => (f.Value || 0) > 0);
+      const fans = (activeFans.length > 0 ? activeFans : filteredFans).slice(0, 6);
       if (fans.length === 0) {
         fanStrip.innerHTML = `<div class="cc-fan-pill" style="grid-column:span 6;justify-content:center;color:var(--text-muted);font-size:10.5px">Nenhum sensor de ventoinha RPM reportado</div>`;
       } else {
         fanStrip.innerHTML = fans.map((f) => {
-          const rpm = Math.max(0, Math.round(f.Value || 0));
-          const dur = rpm > 100 ? (1750 / Math.max(450, rpm)).toFixed(2) + "s" : "0s";
-          const shortN = String(f.SensorName || "FAN").replace(/Fan #/i, "FAN ").slice(0, 8);
+          const val = Math.max(0, Math.round(f.Value || 0));
+          const isPct = f.Unit === "%";
+          const spinning = isPct ? val > 5 : val > 100;
+          const dur = spinning ? (isPct ? (2.2 - Math.min(1.6, val / 65)) : (1750 / Math.max(450, val))).toFixed(2) + "s" : "0s";
+          const shortN = String(f.SensorName || "FAN").replace(/Fan #/i, "FAN ").replace(/GPU Fan/i, "GPU FAN").slice(0, 9);
+          const valTxt = val > 0 ? (isPct ? `${val}%` : fmtNum(val, 0)) : "0";
+          const unitTxt = isPct ? "%" : "RPM";
           return `
-            <div class="cc-fan-pill" title="${esc(f.HardwareName + ' — ' + f.SensorName + ': ' + rpm + ' RPM')}">
-              <svg class="cc-fan-ico ${rpm < 100 ? 'stopped' : ''}" style="--fan-dur:${dur}" viewBox="0 0 24 24" fill="currentColor">
+            <div class="cc-fan-pill" title="${esc(f.HardwareName + ' — ' + f.SensorName + ': ' + val + ' ' + unitTxt)}">
+              <svg class="cc-fan-ico ${!spinning ? 'stopped' : ''}" style="--fan-dur:${dur}" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 12c0-3 2.5-5.5 5-5.5 1.8 0 3 1.2 3 2.7 0 2-2.2 2.8-5 2.8h-3zm0 0c3 0 5.5 2.5 5.5 5 0 1.8-1.2 3-2.7 3-2 0-2.8-2.2-2.8-5v-3zm0 0c0 3-2.5 5.5-5 5.5-1.8 0-3-1.2-3-2.7 0-2 2.2-2.8 5-2.8h3zm0 0c-3 0-5.5-2.5-5.5-5 0-1.8 1.2-3 2.7-3 2 0 2.8 2.2 2.8 5v3z"/>
               </svg>
               <div style="min-width:0">
                 <div class="cc-fan-name">${esc(shortN)}</div>
-                <div class="cc-fan-rpm">${rpm > 0 ? fmtNum(rpm, 0) : "0"}</div>
+                <div class="cc-fan-rpm">${valTxt}</div>
               </div>
             </div>
           `;
@@ -3297,7 +3321,7 @@
 
       const demo = {
         Type: "telemetry",
-        AppVersion: "1.0.7",
+        AppVersion: "1.0.8",
         AppMemoryMb: 46.8,
         DataDirectory: "C:\\Users\\Demo\\AppData\\Local\\PcPowerMonitor",
         Settings: {
