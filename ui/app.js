@@ -32,7 +32,7 @@
   });
 
   const state = {
-    view: "scan",
+    view: "overview",
     lastMonitorView: "overview",
     initialViewApplied: false,
     scanning: false,
@@ -44,10 +44,17 @@
     settingsLoaded: false,
     powerSeries: [],   // { time, wall, gpu, cpu }
     tempSeries: [],    // { time, cpu, gpu }
+    ccSeries: { cpu: [], ram: [], gpu: [], wall: [], down: [], up: [], peakNetKbps: 0 },
     maxPoints: 60,
     hoverCharts: {},
     releaseNotesChecked: false
   };
+
+  // Auto-pausa 100% das animações CSS quando a janela fica oculta ou minimizada (0% GPU/CPU em segundo plano!)
+  function syncAnimPause() {
+    document.body.classList.toggle("anim-paused", document.hidden || state.view !== "overview");
+  }
+  document.addEventListener("visibilitychange", syncAnimPause);
 
   const I18N = window.VOLTPULSE_I18N || {};
   const LANGUAGES = window.VOLTPULSE_LANGUAGES || [{ code: "en-US", short: "EN", label: "English (US)" }];
@@ -198,6 +205,7 @@
     const customTitle = VIEW_TITLES[view];
     const i18nTitle = tr("title_" + view);
     $("pageTitle").textContent = customTitle || (i18nTitle !== "title_" + view ? i18nTitle : view);
+    syncAnimPause();
     requestAnimationFrame(() => redrawAllCharts());
   }
 
@@ -318,13 +326,41 @@
       else showToast("Exportação disponível no aplicativo Windows.");
     });
   }
+  if ($("ccQuickEco")) {
+    $("ccQuickEco").addEventListener("click", () => {
+      const autoEco = !!(state.payload && state.payload.Settings && state.payload.Settings.AutoEcoOutsideGames);
+      sendHost({ action: "applyTuningProfile", profile: "eco", autoEco });
+      showToast("🌿 Perfil Eco Inteligente ativado!");
+    });
+  }
+  if ($("ccQuickStock")) {
+    $("ccQuickStock").addEventListener("click", () => {
+      sendHost({ action: "applyTuningProfile", profile: "stock", autoEco: false });
+      showToast("⚖️ Padrão Stock (100%) restaurado!");
+    });
+  }
+  if ($("ccQuickScan")) {
+    $("ccQuickScan").addEventListener("click", () => {
+      const stage = $("ccRigStage");
+      if (stage) {
+        stage.classList.remove("scanning");
+        void stage.offsetWidth;
+        stage.classList.add("scanning");
+      }
+      setTimeout(() => {
+        if (stage) stage.classList.remove("scanning");
+        switchView("scan");
+        if (typeof runSmartScan === "function") runSmartScan();
+      }, 950);
+    });
+  }
   ["titlebarVer", "sideVer"].forEach((id) => {
     const el = $(id);
     if (el) {
       el.style.cursor = "pointer";
       el.title = "Ver novidades desta versão";
       el.addEventListener("click", () => {
-        const ver = (state.payload && state.payload.AppVersion) || "1.0.5";
+        const ver = (state.payload && state.payload.AppVersion) || "1.0.6";
         openReleaseNotesModal(ver, "", false);
       });
     }
@@ -332,6 +368,22 @@
 
   // ==================== NOVIDADES DA VERSÃO (EXIBIDO APÓS ATUALIZAR) ====================
   const RELEASE_NOTES_CATALOG = {
+    "1.0.6": {
+      titlePt: "🚀 Novidades do VoltPulse v1.0.6 — Command Center & Redesign Completo",
+      titleEn: "🚀 What's New in VoltPulse v1.0.6 — Command Center & Full Redesign",
+      subPt: "Nova tela principal Command Center animada e visual Obsidian/Cyan unificado em todas as abas com 0% de sobrecarga em segundo plano.",
+      subEn: "Brand-new animated Command Center main dashboard and unified Obsidian/Cyan redesign across every screen with zero background overhead.",
+      itemsPt: [
+        "🖥️ <strong>Nova Tela Principal Command Center:</strong> gabinete isométrico animado com HUDs de CPU/GPU/RAM/Tomada, anéis concêntricos de Saúde Geral, sparklines em tempo real, matriz 12-células ATX/S.M.A.R.T., onda de rede ao vivo e gráfico de 30 dias.",
+        "🎨 <strong>Redesign Unificado de Todas as Telas:</strong> nova barra superior com telemetria ao vivo, sidebar slim com badges, Central Verificar em 2 colunas (Radar + Checklist de Proteções), barras visuais de tolerância ATX ±5% e barras térmicas gradientes.",
+        "🍃 <strong>Ultra-Leve em Segundo Plano (0% GPU/CPU Idle):</strong> zero <code>backdrop-filter</code> ou filtros SVG pesados, animações pausadas automaticamente ao trocar de aba ou minimizar, e suspensão imediata do WebView2 + EcoQoS também ao minimizar na barra de tarefas."
+      ],
+      itemsEn: [
+        "🖥️ <strong>New Command Center Main Screen:</strong> animated isometric PC rig with live CPU/GPU/RAM/Wall HUDs, concentric Health Score rings, on-demand sparklines, 12-cell ATX/S.M.A.R.T. matrix, live network wave, and 30-day energy bar strip.",
+        "🎨 <strong>Unified Full-App Redesign:</strong> live telemetry titlebar, sleek slim icon sidebar with badges, 2-column Verify Diagnostic Hub (Radar + live Protections checklist), visual ATX ±5% voltage rail bars, and gradient thermal bars.",
+        "🍃 <strong>Zero-Idle Background Footprint:</strong> zero <code>backdrop-filter</code> or heavy SVG blur filters, automatic CSS animation pausing on inactive tabs/minimized windows, and instant WebView2 suspend + EcoQoS on taskbar minimize."
+      ]
+    },
     "1.0.5": {
       titlePt: "🎉 Novidades do VoltPulse v1.0.5",
       titleEn: "🎉 What's New in VoltPulse v1.0.5",
@@ -387,7 +439,7 @@
     const modal = $("releaseNotesModal");
     if (!modal) return;
     const isEn = state.lang === "en-US";
-    const cleanVer = String(version || "1.0.5").replace(/^v/i, "");
+    const cleanVer = String(version || "1.0.6").replace(/^v/i, "");
     const entry = RELEASE_NOTES_CATALOG[cleanVer] || {
       titlePt: `🎉 Novidades do VoltPulse v${cleanVer}`,
       titleEn: `🎉 What's New in VoltPulse v${cleanVer}`,
@@ -840,6 +892,7 @@
   }
 
   if ($("btnRunScan")) $("btnRunScan").addEventListener("click", runSmartScan);
+  if ($("btnRunScanAlt")) $("btnRunScanAlt").addEventListener("click", runSmartScan);
   if ($("btnRescan")) $("btnRescan").addEventListener("click", runSmartScan);
   if ($("btnBackToScan")) $("btnBackToScan").addEventListener("click", () => returnToScanWithAppliedStatus(0));
   if ($("btnApplyAllRecs")) {
@@ -1095,7 +1148,7 @@
       MinimizeToTrayOnClose: $("setMinTray").checked,
       StartWithWindows: $("setStartWin").checked,
       Theme: ($("setTheme") && $("setTheme").value) ? $("setTheme").value : "dark",
-      StartView: ($("setStartView") && $("setStartView").value) ? $("setStartView").value : "scan",
+      StartView: ($("setStartView") && $("setStartView").value) ? $("setStartView").value : "monitor",
       Language: ($("setLang") && $("setLang").value) ? $("setLang").value : state.lang,
       EnableAlerts: $("setAlerts") ? $("setAlerts").checked : true,
       MonthlyBudgetAlert: $("setBudget") ? (parseFloat($("setBudget").value) || 0) : 0,
@@ -1149,11 +1202,11 @@
       $("setMinTray").checked = !!cfg.MinimizeToTrayOnClose;
       $("setStartWin").checked = !!cfg.StartWithWindows;
       $("setTheme").value = cfg.Theme || "dark";
-      if ($("setStartView")) $("setStartView").value = cfg.StartView || "scan";
+      if ($("setStartView")) $("setStartView").value = cfg.StartView === "scan" ? "scan" : "monitor";
       if ($("setLang")) $("setLang").value = state.lang;
       if (!state.initialViewApplied) {
         state.initialViewApplied = true;
-        switchView(cfg.StartView === "monitor" ? "overview" : "scan");
+        switchView(cfg.StartView === "scan" ? "scan" : "overview");
       }
       if ($("setAlerts")) $("setAlerts").checked = cfg.EnableAlerts !== false;
       if ($("setBudget")) $("setBudget").value = cfg.MonthlyBudgetAlert || 0;
@@ -1254,65 +1307,67 @@
         : `${(t.Disks || []).length}`;
     }
 
-    // KPI Cards
-    $("kpiEffChip").textContent = `${fmtNum(cfg.PsuEfficiencyPercent, 0)}% PSU`;
-    $("kpiNowWatts").textContent = `${fmtNum(t.EstimatedWallWatts, 1)} W`;
-    if (t.GpuIsIntegrated && t.CpuWatts > 0.5) {
-      $("kpiNowSub").textContent = `CPU+iGPU ${fmtNum(t.CpuWatts, 1)}W • Base ${fmtNum(cfg.BaseSystemWatts, 0)}W`;
-    } else {
-      $("kpiNowSub").textContent = `CPU ${fmtNum(t.CpuWatts, 1)}W • GPU ${fmtNum(t.GpuWatts, 1)}W • Base ${fmtNum(cfg.BaseSystemWatts, 0)}W`;
+    // Titlebar inline live telemetry strip
+    if ($("tbCpuTemp")) $("tbCpuTemp").textContent = t.CpuTempC !== null ? `${fmtNum(t.CpuTempC, 0)}°C` : "--°C";
+    if ($("tbGpuTemp")) $("tbGpuTemp").textContent = t.GpuTempC !== null ? `${fmtNum(t.GpuTempC, 0)}°C` : "--°C";
+    if ($("tbWallWatts")) $("tbWallWatts").textContent = `${fmtNum(t.EstimatedWallWatts, 1)} W`;
+    if ($("tbMonthCost")) {
+      const dPct = s.MonthDeltaKwhPercent;
+      const dTxt = (dPct !== null && dPct !== undefined)
+        ? ` (${dPct > 0 ? "▲ +" : (dPct < 0 ? "▼ " : "")}${fmtNum(dPct, 1)}%)`
+        : "";
+      $("tbMonthCost").textContent = `${fmtMoney(s.MonthCost, cur)}${dTxt}`;
     }
 
-    $("kpiTodayHours").textContent = fmtHours(s.TodayActiveHours);
-    $("kpiTodayCost").textContent = fmtMoney(s.TodayCost, cur);
-    $("kpiTodaySub").textContent = `${fmtNum(s.TodayKwh, 3)} kWh • Média ${fmtNum(s.TodayAvgWatts, 0)}W • Pico ${fmtNum(s.TodayPeakWatts, 0)}W`;
-
-    $("kpiWeekDays").textContent = `${s.WeekDaysRecorded}d`;
-    $("kpiWeekCost").textContent = fmtMoney(s.WeekCost, cur);
-    $("kpiWeekSub").textContent = `${fmtNum(s.WeekKwh, 2)} kWh • Média ${fmtNum(s.WeekAvgDailyKwh, 2)} kWh/dia`;
-
-    $("kpiMonthCost").textContent = fmtMoney(s.MonthCost, cur);
-    let monthSub = s.MonthDaysRecorded > 0
-      ? `Proj. mês: ${fmtNum(s.ProjectedMonthKwh, 1)} kWh (${fmtMoney(s.ProjectedMonthCost, cur)})`
-      : `${fmtNum(s.MonthKwh, 2)} kWh acumulados`;
-    if (s.MonthDeltaKwhPercent !== null && s.MonthDeltaKwhPercent !== undefined) {
-      const sign = s.MonthDeltaKwhPercent > 0 ? "+" : "";
-      monthSub += ` • vs mês ant.: ${sign}${fmtNum(s.MonthDeltaKwhPercent, 1)}%`;
+    // Energy view top 4 Command Center KPI cards
+    if ($("enKpiWatts")) {
+      $("enKpiWatts").textContent = `${fmtNum(t.EstimatedWallWatts, 1)} W`;
+      if ($("enKpiPsuChip")) $("enKpiPsuChip").textContent = `${fmtNum(cfg.PsuEfficiencyPercent || 85, 0)}% PSU`;
+      if ($("enKpiWattsSub")) {
+        const perHourCost = (t.EstimatedWallWatts / 1000) * (cfg.TariffPerKwh || 0);
+        $("enKpiWattsSub").textContent = `${fmtMoney(perHourCost, cur)}/h • Base ${fmtNum(cfg.BaseSystemWatts || 0, 0)}W`;
+      }
+      if ($("enKpiToday")) $("enKpiToday").textContent = fmtMoney(s.TodayCost, cur);
+      if ($("enKpiTodayHours")) $("enKpiTodayHours").textContent = fmtHours(s.TodayActiveHours || 0);
+      if ($("enKpiTodaySub")) {
+        $("enKpiTodaySub").textContent = `${fmtNum(s.TodayKwh || 0, 3)} kWh • Pico ${fmtNum(s.TodayPeakWatts || 0, 0)}W`;
+      }
+      if ($("enKpiMonthLabel")) {
+        const curLbl = s.CurrentMonthKey ? formatMonthLabel(s.CurrentMonthKey, true).toUpperCase() : "ATUAL";
+        $("enKpiMonthLabel").textContent = `MÊS (${curLbl})`;
+      }
+      if ($("enKpiMonth")) $("enKpiMonth").textContent = fmtMoney(s.MonthCost, cur);
+      if ($("enKpiMonthSub")) {
+        $("enKpiMonthSub").textContent = `${fmtNum(s.MonthKwh || 0, 2)} kWh • Proj. ${fmtMoney(s.ProjectedMonthCost || 0, cur)}`;
+      }
+      if ($("enKpiMonthDelta")) {
+        const dPct = s.MonthDeltaKwhPercent;
+        if (dPct !== null && dPct !== undefined) {
+          $("enKpiMonthDelta").textContent = `${dPct > 0 ? "▲ +" : (dPct < 0 ? "▼ " : "• ")}${fmtNum(dPct, 1)}%`;
+          $("enKpiMonthDelta").className = `kpi-chip ${dPct <= 0 ? "green" : "amber"}`;
+        } else {
+          $("enKpiMonthDelta").textContent = "1º mês";
+          $("enKpiMonthDelta").className = "kpi-chip purple";
+        }
+      }
+      if ($("enKpiResetDate")) {
+        let resetShort = "";
+        let daysLeft = s.DaysUntilMonthReset;
+        if (s.NextMonthResetDate && s.NextMonthResetDate.length >= 10) {
+          resetShort = formatShortDate(s.NextMonthResetDate);
+        } else {
+          const now = new Date();
+          const nextReset = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+          resetShort = `01/${String(nextReset.getMonth() + 1).padStart(2, "0")}`;
+          daysLeft = Math.max(1, Math.ceil((nextReset.getTime() - now.getTime()) / 86400000));
+        }
+        $("enKpiResetDate").textContent = resetShort;
+        if ($("enKpiResetSub")) {
+          const d = daysLeft || 1;
+          $("enKpiResetSub").textContent = `Falta${d === 1 ? "" : "m"} ${d} dia${d === 1 ? "" : "s"} • Arquiva mês`;
+        }
+      }
     }
-    $("kpiMonthSub").textContent = monthSub;
-
-    // Gauges
-    const cTemp = t.CpuTempC;
-    $("gCpuTempVal").textContent = cTemp !== null ? `${fmtNum(cTemp, 0)}°C` : "--°C";
-    setGauge("gCpuTempFill", cTemp !== null ? (cTemp / 100) * 100 : 0, tempColor(cTemp, cfg.TempWarningC, cfg.TempCriticalC));
-    $("gCpuLoad").textContent = `Uso: ${t.CpuLoadPercent !== null ? fmtNum(t.CpuLoadPercent, 0) + "%" : "--%"}`;
-    $("gCpuClock").textContent = t.CpuClockMhz !== null ? `${fmtNum(t.CpuClockMhz / 1000, 2)} GHz` : "-- GHz";
-
-    const gTemp = t.GpuTempC;
-    $("gGpuTempVal").textContent = gTemp !== null ? `${fmtNum(gTemp, 0)}°C` : "--°C";
-    if ($("gGpuTempTag")) $("gGpuTempTag").textContent = t.GpuIsIntegrated ? "iGPU Temp" : "GPU Temp";
-    setGauge("gGpuTempFill", gTemp !== null ? (gTemp / 100) * 100 : 0, tempColor(gTemp, cfg.TempWarningC, cfg.TempCriticalC));
-    $("gGpuLoad").textContent = `Uso: ${t.GpuLoadPercent !== null ? fmtNum(t.GpuLoadPercent, 0) + "%" : "--%"}`;
-    if (t.GpuIsIntegrated) {
-      $("gGpuWatts").textContent = t.GpuWatts > 0.1 ? `${fmtNum(t.GpuWatts, 0)} W (CPU)` : "Integrada";
-    } else {
-      $("gGpuWatts").textContent = `${fmtNum(t.GpuWatts, 0)} W`;
-    }
-
-    const wallPct = Math.min(100, (t.EstimatedWallWatts / 500) * 100);
-    $("gPowerVal").textContent = `${fmtNum(t.EstimatedWallWatts, 0)} W`;
-    setGauge("gPowerFill", wallPct, t.EstimatedWallWatts > 350 ? "var(--amber)" : "var(--cyan)");
-    $("gPowerComp").textContent = `Comp: ${fmtNum(t.ComponentsTotalWatts, 0)} W`;
-    const costPerHour = (t.EstimatedWallWatts / 1000) * cfg.TariffPerKwh;
-    $("gPowerHour").textContent = `${fmtMoney(costPerHour, cur)}/h`;
-
-    const ramPct = t.RamLoadPercent || 0;
-    $("gRamVal").textContent = t.RamLoadPercent !== null ? `${fmtNum(ramPct, 0)}%` : "--%";
-    setGauge("gRamFill", ramPct, ramPct > 85 ? "var(--rose)" : "var(--purple)");
-    $("gRamDetail").textContent = t.RamUsedGb !== null && t.RamTotalGb !== null
-      ? `${fmtNum(t.RamUsedGb, 1)} / ${fmtNum(t.RamTotalGb, 0)} GB`
-      : "-- / -- GB";
-    $("gFanQuick").textContent = t.MaxFanRpm !== null ? `Fan: ${fmtNum(t.MaxFanRpm, 0)} RPM` : "Fan: --";
 
     // Series buffer (apenas se não pausado)
     if (!t.Paused) {
@@ -1330,9 +1385,26 @@
         gpu: t.GpuTempC
       });
       if (state.tempSeries.length > state.maxPoints) state.tempSeries.shift();
+
+      const cs = state.ccSeries;
+      cs.cpu.push(t.CpuLoadPercent || 0);
+      cs.ram.push(t.RamLoadPercent || 0);
+      cs.gpu.push(t.GpuLoadPercent || 0);
+      cs.wall.push(t.EstimatedWallWatts || 0);
+      const dl = t.NetDownloadKBps || 0;
+      const ul = t.NetUploadKBps || 0;
+      cs.down.push(dl);
+      cs.up.push(ul);
+      if (dl > cs.peakNetKbps) cs.peakNetKbps = dl;
+      if (ul > cs.peakNetKbps) cs.peakNetKbps = ul;
+      const maxCc = 48;
+      ["cpu", "ram", "gpu", "wall", "down", "up"].forEach((k) => {
+        if (cs[k].length > maxCc) cs[k].shift();
+      });
     }
 
-    // Overview Power Sensors table
+    // Command Center Dashboard + Demais views
+    renderCommandCenter(payload);
     renderOverviewPower(t);
     renderBattery(t);
     renderTuning(payload);
@@ -1359,8 +1431,325 @@
     maybeShowReleaseNotes(payload);
   }
 
+  function fmtNetSpeedParts(kbps) {
+    const v = Number(kbps || 0);
+    if (v >= 1024) return { num: fmtNum(v / 1024, 1), unit: "MB/s" };
+    return { num: fmtNum(v, 0), unit: "KB/s" };
+  }
+
+  function renderCommandCenter(payload) {
+    if (!$("ccGrid")) return;
+    const t = payload.Telemetry || {};
+    const s = payload.Summary || {};
+    const cfg = payload.Settings || {};
+    const tu = payload.Tuning || {};
+    const gm = payload.GameMode || {};
+    const cur = cfg.CurrencySymbol || "R$";
+
+    const diag = buildScanDiagnostics(payload);
+    const prof = (tu.ActiveProfile || "stock").toLowerCase();
+    const profLabels = { eco: "ECO INTELIGENTE", ultra_eco: "ULTRA SILENCIOSO", custom: "ECO CUSTOM", stock: "PADRÃO STOCK" };
+
+    // Top quick active states
+    if ($("ccQuickEco")) $("ccQuickEco").classList.toggle("active", prof === "eco" || prof === "ultra_eco" || prof === "custom");
+    if ($("ccQuickStock")) $("ccQuickStock").classList.toggle("active", prof === "stock");
+
+    // Rig status pill
+    const stPill = $("ccRigStatusPill");
+    const stTxt = $("ccRigStatusText");
+    if (gm.Active) {
+      if (stPill) stPill.className = "cc-pill purple";
+      if (stTxt) stTxt.textContent = `MODO JOGO • ${(gm.GameName || "ATIVO").toUpperCase()}`;
+    } else if (tu.ThermalGuardTriggered) {
+      if (stPill) stPill.className = "cc-pill amber";
+      if (stTxt) stTxt.textContent = "THERMAL GUARD • PROTEGENDO";
+    } else {
+      if (stPill) stPill.className = "cc-pill green";
+      if (stTxt) stTxt.textContent = `OPERACIONAL • ${profLabels[prof] || "ONLINE"}`;
+    }
+
+    // 4 Floating HUD Callouts
+    const cpuPct = t.CpuLoadPercent !== null && t.CpuLoadPercent !== undefined ? Math.round(t.CpuLoadPercent) : 0;
+    const ramPct = t.RamLoadPercent !== null && t.RamLoadPercent !== undefined ? Math.round(t.RamLoadPercent) : 0;
+    const gpuPct = t.GpuLoadPercent !== null && t.GpuLoadPercent !== undefined ? Math.round(t.GpuLoadPercent) : 0;
+    const wallW = t.EstimatedWallWatts || 0;
+    const costPerHour = (wallW / 1000) * (cfg.TariffPerKwh || 0.85);
+    const cpuClk = t.CpuClockMhz ? `${fmtNum(t.CpuClockMhz / 1000, 2)} GHz` : "-- GHz";
+    const cpuTStr = t.CpuTempC !== null && t.CpuTempC !== undefined ? `${fmtNum(t.CpuTempC, 0)}°C` : "--°C";
+    const gpuTStr = t.GpuTempC !== null && t.GpuTempC !== undefined ? `${fmtNum(t.GpuTempC, 0)}°C` : "--°C";
+
+    if ($("ccHudCpu")) $("ccHudCpu").innerHTML = `${cpuPct}<span>%</span>`;
+    if ($("ccHudCpuSub")) $("ccHudCpuSub").textContent = `${cpuTStr} • ${cpuClk}`;
+    if ($("ccHudRam")) $("ccHudRam").innerHTML = `${ramPct}<span>%</span>`;
+    if ($("ccHudRamSub")) $("ccHudRamSub").textContent = t.RamUsedGb !== null && t.RamTotalGb !== null
+      ? `${fmtNum(t.RamUsedGb, 1)} / ${fmtNum(t.RamTotalGb, 0)} GB` : "-- / -- GB";
+    if ($("ccHudGpuTag")) $("ccHudGpuTag").textContent = t.GpuIsIntegrated ? "iGPU" : "GPU";
+    if ($("ccHudGpu")) $("ccHudGpu").innerHTML = `${gpuPct}<span>%</span>`;
+    if ($("ccHudGpuSub")) $("ccHudGpuSub").textContent = `${gpuTStr} • ${fmtNum(t.GpuWatts || 0, 0)} W`;
+    if ($("ccHudWall")) $("ccHudWall").innerHTML = `${fmtNum(wallW, 0)}<span>W</span>`;
+    if ($("ccHudWallSub")) $("ccHudWallSub").textContent = `${fmtMoney(costPerHour, cur)}/h`;
+
+    // Rig fan speed scales gently with real MaxFanRpm
+    const fanRpm = t.MaxFanRpm || 1100;
+    const rigDur = Math.max(0.55, Math.min(2.6, 1800 / Math.max(500, fanRpm)));
+    document.documentElement.style.setProperty("--cc-fan-speed", `${rigDur.toFixed(2)}s`);
+
+    // Identity & Spec Grid
+    const shortCpu = String(t.CpuName || "CPU").replace(/^12th Gen |^13th Gen |^14th Gen |^Intel\(R\) Core\(TM\) |^AMD /i, "");
+    const shortGpu = String(t.GpuName || "GPU").replace(/^AMD Radeon |^NVIDIA GeForce /i, "");
+    if ($("ccRigSub")) $("ccRigSub").textContent = `${t.CpuName || "CPU"} • ${t.GpuName || "GPU"}`;
+    if ($("ccRoleBadge")) $("ccRoleBadge").textContent = `${profLabels[prof] || "ECO"} • ${diag.score} PTS`;
+    if ($("ccChipMobo")) $("ccChipMobo").textContent = t.MotherboardName || "Placa-mãe";
+    if ($("ccChipEpp")) $("ccChipEpp").textContent = `EPP ${tu.CpuEpp || 0}`;
+    if ($("ccChipPawn")) $("ccChipPawn").textContent = t.PawnIoInstalled ? "PawnIO OK" : "Sem PawnIO";
+    if ($("ccChipVer")) $("ccChipVer").textContent = `v${payload.AppVersion || "1.0.5"}`;
+
+    if ($("ccSpecCpu")) $("ccSpecCpu").textContent = shortCpu;
+    if ($("ccSpecCpuSub")) $("ccSpecCpuSub").textContent = `${cpuClk} • ${cpuTStr}`;
+    if ($("ccSpecGpu")) $("ccSpecGpu").textContent = shortGpu;
+    if ($("ccSpecGpuSub")) $("ccSpecGpuSub").textContent = tu.GpuPowerLimitSupported
+      ? `${tu.DedicatedGpuVendor} • Limit ${tu.GpuPowerLimitPercent || 100}%`
+      : (t.GpuIsIntegrated ? "Integrada" : `${fmtNum(t.GpuWatts || 0, 0)} W`);
+    if ($("ccSpecRam")) $("ccSpecRam").textContent = t.RamTotalGb ? `${fmtNum(t.RamTotalGb, 0)} GB RAM` : "-- GB";
+    if ($("ccSpecRamSub")) $("ccSpecRamSub").textContent = t.RamUsedGb !== null ? `${fmtNum(t.RamUsedGb, 1)} GB em uso` : "--";
+    if ($("ccSpecTodayCost")) $("ccSpecTodayCost").textContent = fmtMoney(s.TodayCost || 0, cur);
+    if ($("ccSpecTodaySub")) $("ccSpecTodaySub").textContent = `${fmtNum(s.TodayKwh || 0, 2)} kWh • ${fmtHours(s.TodayActiveHours || 0)}`;
+    if ($("ccSpecMonthCost")) $("ccSpecMonthCost").textContent = fmtMoney(s.MonthCost || 0, cur);
+    if ($("ccSpecMonthSub")) {
+      if (s.MonthDeltaKwhPercent !== null && s.MonthDeltaKwhPercent !== undefined) {
+        const sign = s.MonthDeltaKwhPercent > 0 ? "+" : "";
+        const arr = s.MonthDeltaKwhPercent <= 0 ? "▼" : "▲";
+        $("ccSpecMonthSub").textContent = `${arr} ${sign}${fmtNum(s.MonthDeltaKwhPercent, 1)}% vs ant.`;
+      } else {
+        $("ccSpecMonthSub").textContent = `Proj. ${fmtMoney(s.ProjectedMonthCost || 0, cur)}`;
+      }
+    }
+    if ($("ccSpecSsd")) $("ccSpecSsd").textContent = t.MinDiskHealthPercent !== null && t.MinDiskHealthPercent !== undefined
+      ? `${t.MinDiskHealthPercent}% Vida` : "--%";
+    if ($("ccSpecSsdSub")) $("ccSpecSsdSub").textContent = t.MaxStorageTempC !== null && t.MaxStorageTempC !== undefined
+      ? `NVMe/SSD • ${fmtNum(t.MaxStorageTempC, 0)}°C` : "S.M.A.R.T.";
+
+    // COL 2 TOP: Concentric 3-ring gauge + sparkline labels
+    if ($("ccOverallScore")) $("ccOverallScore").textContent = String(diag.score);
+    if ($("ccRingOuter")) $("ccRingOuter").style.strokeDashoffset = (377 * (1 - diag.score / 100)).toFixed(1);
+    if ($("ccRingMid")) $("ccRingMid").style.strokeDashoffset = (308 * (1 - ramPct / 100)).toFixed(1);
+    if ($("ccRingInner")) $("ccRingInner").style.strokeDashoffset = (245 * (1 - Math.min(1, wallW / 400))).toFixed(1);
+
+    if ($("ccSpCpuVal")) $("ccSpCpuVal").innerHTML = `${cpuPct}<small>%</small>`;
+    if ($("ccSpCpuSub")) $("ccSpCpuSub").textContent = `${cpuClk} • ${cpuTStr}`;
+    if ($("ccSpRamVal")) $("ccSpRamVal").innerHTML = `${ramPct}<small>%</small>`;
+    if ($("ccSpRamSub")) $("ccSpRamSub").textContent = t.RamUsedGb !== null && t.RamTotalGb !== null
+      ? `${fmtNum(t.RamUsedGb, 1)} de ${fmtNum(t.RamTotalGb, 0)} GB` : "--";
+    if ($("ccSpGpuTitle")) $("ccSpGpuTitle").textContent = t.GpuIsIntegrated ? "GPU Integrada" : "GPU Dedicada";
+    if ($("ccSpGpuVal")) $("ccSpGpuVal").innerHTML = `${gpuPct}<small>%</small>`;
+    if ($("ccSpGpuSub")) $("ccSpGpuSub").textContent = `${t.GpuClockMhz ? fmtNum(t.GpuClockMhz, 0) + " MHz" : "--"} • ${gpuTStr}`;
+    if ($("ccSpWallVal")) $("ccSpWallVal").innerHTML = `${fmtNum(wallW, 0)}<small>W</small>`;
+    if ($("ccSpWallSub")) $("ccSpWallSub").textContent = `PSU ${fmtNum(cfg.PsuEfficiencyPercent || 85, 0)}% • Base ${fmtNum(cfg.BaseSystemWatts || 30, 0)}W`;
+
+    // Footer strip (VCore, CPU W, GPU W, ETW FPS)
+    const vcoreObj = (t.Voltages || []).find((v) => {
+      const n = (v.SensorName || "").toLowerCase();
+      return n.includes("vcore") || n.includes("cpu core") || n.includes("vid #1");
+    });
+    if ($("ccRfVcore")) $("ccRfVcore").textContent = vcoreObj ? `${fmtNum(vcoreObj.Value, 2)} V` : "-- V";
+    if ($("ccRfCpuW")) $("ccRfCpuW").textContent = `${fmtNum(t.CpuWatts || 0, 0)} W`;
+    if ($("ccRfGpuW")) $("ccRfGpuW").textContent = `${fmtNum(t.GpuWatts || 0, 0)} W`;
+    if ($("ccRfFps")) {
+      $("ccRfFps").textContent = (t.CurrentFps && t.CurrentFps > 0) ? `${t.CurrentFps} FPS` : (gm.Active ? "Medindo..." : "Standby");
+    }
+
+    // COL 2 BOTTOM: Temps + Fans + PSU/Eco + 12-cell Matrix
+    const hotT = t.GpuHotspotC !== null && t.GpuHotspotC !== undefined ? t.GpuHotspotC : (t.GpuTempC !== null ? t.GpuTempC + 8 : null);
+    const vrmObj = (t.Temperatures || []).find((x) => /vrm|mos|chipset|system/i.test(x.SensorName || ""));
+    const vrmOrSsd = vrmObj ? vrmObj.Value : t.MaxStorageTempC;
+
+    const setT = (valId, mkId, val, maxSpan) => {
+      if ($(valId)) $(valId).innerHTML = val !== null && val !== undefined ? `${fmtNum(val, 0)} <small>°C</small>` : `-- <small>°C</small>`;
+      if ($(mkId)) $(mkId).style.left = val !== null && val !== undefined
+        ? `${Math.min(96, Math.max(6, ((val - 20) / maxSpan) * 100))}%` : "15%";
+    };
+    setT("ccTCpu", "ccTmCpu", t.CpuTempC, 75);
+    setT("ccTGpu", "ccTmGpu", t.GpuTempC, 75);
+    setT("ccTHot", "ccTmHot", hotT, 85);
+    setT("ccTVrm", "ccTmVrm", vrmOrSsd, 70);
+
+    const hwPill = $("ccHwHealthPill");
+    const hasWarn = (t.AtxWarnings && t.AtxWarnings.length > 0) ||
+      (t.CpuTempC !== null && t.CpuTempC >= cfg.TempWarningC) ||
+      (t.GpuTempC !== null && t.GpuTempC >= cfg.TempWarningC) ||
+      (t.MinDiskHealthPercent !== null && t.MinDiskHealthPercent < 50);
+    if (hwPill) {
+      hwPill.textContent = hasWarn ? "ATENÇÃO" : "100% SAUDÁVEL";
+      hwPill.className = "cc-pill " + (hasWarn ? "amber" : "green");
+    }
+    if ($("ccHwSource")) $("ccHwSource").textContent = tu.GpuControlBackend && tu.GpuControlBackend !== "none"
+      ? `via PawnIO + ${tu.DedicatedGpuVendor}` : "via PawnIO";
+
+    // Spinning Fans (up to 6 real fans)
+    const fanStrip = $("ccFanStrip");
+    if (fanStrip) {
+      const fans = (t.Fans || []).slice(0, 6);
+      if (fans.length === 0) {
+        fanStrip.innerHTML = `<div class="cc-fan-pill" style="grid-column:span 6;justify-content:center;color:var(--text-muted);font-size:10.5px">Nenhum sensor de ventoinha RPM reportado</div>`;
+      } else {
+        fanStrip.innerHTML = fans.map((f) => {
+          const rpm = Math.max(0, Math.round(f.Value || 0));
+          const dur = rpm > 100 ? (1750 / Math.max(450, rpm)).toFixed(2) + "s" : "0s";
+          const shortN = String(f.SensorName || "FAN").replace(/Fan #/i, "FAN ").slice(0, 8);
+          return `
+            <div class="cc-fan-pill" title="${esc(f.HardwareName + ' — ' + f.SensorName + ': ' + rpm + ' RPM')}">
+              <svg class="cc-fan-ico ${rpm < 100 ? 'stopped' : ''}" style="--fan-dur:${dur}" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 12c0-3 2.5-5.5 5-5.5 1.8 0 3 1.2 3 2.7 0 2-2.2 2.8-5 2.8h-3zm0 0c3 0 5.5 2.5 5.5 5 0 1.8-1.2 3-2.7 3-2 0-2.8-2.2-2.8-5v-3zm0 0c0 3-2.5 5.5-5 5.5-1.8 0-3-1.2-3-2.7 0-2 2.2-2.8 5-2.8h3zm0 0c-3 0-5.5-2.5-5.5-5 0-1.8 1.2-3 2.7-3 2 0 2.8 2.2 2.8 5v3z"/>
+              </svg>
+              <div style="min-width:0">
+                <div class="cc-fan-name">${esc(shortN)}</div>
+                <div class="cc-fan-rpm">${rpm > 0 ? fmtNum(rpm, 0) : "0"}</div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    // PSU & Eco Cards
+    if ($("ccPsuLbl")) $("ccPsuLbl").textContent = `TOMADA • ${fmtNum(cfg.PsuEfficiencyPercent || 85, 0)}% PSU`;
+    if ($("ccPsuAtx")) $("ccPsuAtx").textContent = (t.AtxWarnings && t.AtxWarnings.length > 0) ? "ATX ⚠" : "ATX OK";
+    if ($("ccPsuWatts")) $("ccPsuWatts").innerHTML = `${fmtNum(wallW, 1)} <small>W</small>`;
+    if ($("ccPsuBar")) $("ccPsuBar").style.width = `${Math.min(100, (wallW / 500) * 100)}%`;
+
+    if ($("ccEcoLbl")) $("ccEcoLbl").textContent = profLabels[prof] || "PERFIL ECO";
+    if ($("ccEcoTag")) $("ccEcoTag").textContent = gm.Active ? "EM JOGO" : (prof === "stock" ? "PADRÃO" : "ATIVO");
+    if ($("ccEcoVal")) {
+      $("ccEcoVal").innerHTML = tu.EstimatedWattsSaved > 1
+        ? `-${fmtNum(tu.EstimatedWattsSaved, 1)} <small>W</small>`
+        : (prof === "stock" ? `Stock <small>100%</small>` : `EPP <small>${tu.CpuEpp || 0}</small>`);
+    }
+    if ($("ccEcoBar")) $("ccEcoBar").style.width = prof === "stock" ? "20%" : (prof === "ultra_eco" ? "92%" : "70%");
+
+    // 12-Cell ATX / SMART / Protection Matrix
+    const findRail = (needle) => (t.Voltages || []).find((v) => String(v.SensorName || "").toLowerCase().includes(needle));
+    const r12 = findRail("+12v") || findRail("12v");
+    const r5  = findRail("+5v")  || findRail("5v");
+    const r33 = findRail("+3.3v") || findRail("3.3v");
+    const trimOk = (t.Disks || []).some((d) => d.TrimSupported);
+    const cells = [
+      { id: "+12V",  val: r12 ? `${fmtNum(r12.Value, 2)}V` : "--", cls: r12 && r12.AtxStatus === "warn" ? "warn" : "" },
+      { id: "+5V",   val: r5  ? `${fmtNum(r5.Value, 2)}V`  : "--", cls: r5  && r5.AtxStatus  === "warn" ? "warn" : "" },
+      { id: "+3.3V", val: r33 ? `${fmtNum(r33.Value, 2)}V` : "--", cls: r33 && r33.AtxStatus === "warn" ? "warn" : "" },
+      { id: "VCORE", val: vcoreObj ? `${fmtNum(vcoreObj.Value, 2)}V` : "--", cls: "cyan" },
+      { id: "NVME",  val: t.MinDiskHealthPercent != null ? `${t.MinDiskHealthPercent}%` : "--", cls: (t.MinDiskHealthPercent != null && t.MinDiskHealthPercent < 60) ? "warn" : "" },
+      { id: "TRIM",  val: trimOk ? "Ativo" : "--", cls: "" },
+      { id: "PAWN",  val: t.PawnIoInstalled ? "OK" : "Off", cls: t.PawnIoInstalled ? "cyan" : "warn" },
+      { id: "EPP",   val: String(tu.CpuEpp || 0), cls: "" },
+      { id: "ASPM",  val: tu.PcieAspmEco ? "On ⚠" : "Off", cls: tu.PcieAspmEco ? "warn" : "" },
+      { id: "ETW",   val: (t.CurrentFps && t.CurrentFps > 0) ? `${t.CurrentFps}` : "OK", cls: "cyan" },
+      { id: "CSP",   val: "Ativo", cls: "" },
+      { id: "GUARD", val: cfg.ThermalGuardEnabled !== false ? `${fmtNum(cfg.ThermalGuardLimitC || 85, 0)}°C` : "Off", cls: cfg.ThermalGuardEnabled !== false ? "" : "warn" }
+    ];
+    const warnCount = cells.filter((c) => c.cls === "warn").length;
+    if ($("ccBayStatus")) $("ccBayStatus").textContent = warnCount === 0 ? "12/12 Nominal" : `${12 - warnCount}/12 OK • ${warnCount} atenção`;
+    if ($("ccBayFootRight")) $("ccBayFootRight").textContent = warnCount === 0 ? "● Tudo nominal" : `● ${warnCount} item(ns) em atenção`;
+    if ($("ccBayGrid")) {
+      $("ccBayGrid").innerHTML = cells.map((c) => `
+        <div class="cc-bay-cell ${c.cls}" title="${esc(c.id + ': ' + c.val)}">
+          <div class="cc-bay-top"><span>${esc(c.id)}</span><span class="cc-bay-led"></span></div>
+          <div class="cc-bay-val">${esc(c.val)}</div>
+        </div>
+      `).join("");
+    }
+
+    // COL 3 TOP: Network KPIs
+    const dlP = fmtNetSpeedParts(t.NetDownloadKBps);
+    const ulP = fmtNetSpeedParts(t.NetUploadKBps);
+    const pkP = fmtNetSpeedParts(state.ccSeries.peakNetKbps);
+    if ($("ccNetAdapter")) $("ccNetAdapter").textContent = t.ActiveNetworkName || "Rede local";
+    if ($("ccNetDown")) $("ccNetDown").innerHTML = `${dlP.num}<small>${dlP.unit}</small>`;
+    if ($("ccNetUp")) $("ccNetUp").innerHTML = `${ulP.num}<small>${ulP.unit}</small>`;
+    if ($("ccNetPeak")) $("ccNetPeak").innerHTML = `${pkP.num}<small>${pkP.unit}</small>`;
+    const nets = t.Networks || [];
+    const dlGb = nets.reduce((a, n) => a + (n.DataDownloadedGb || 0), 0);
+    const ulGb = nets.reduce((a, n) => a + (n.DataUploadedGb || 0), 0);
+    if ($("ccNetDlGb")) $("ccNetDlGb").textContent = dlGb > 0 ? `${fmtNum(dlGb, 1)} GB` : "--";
+    if ($("ccNetUlGb")) $("ccNetUlGb").textContent = ulGb > 0 ? `${fmtNum(ulGb, 1)} GB` : "--";
+    if ($("ccWeekCostQuick")) $("ccWeekCostQuick").textContent = fmtMoney(s.WeekCost || 0, cur);
+
+    // COL 3 BOTTOM: Alerts, Events & 30-Day Real Bar Strip
+    if ($("ccAlOpen")) $("ccAlOpen").textContent = String(diag.recs.length);
+    if ($("ccAlProt")) $("ccAlProt").textContent = `${diag.oks.length} OK`;
+    if ($("ccAlSave")) {
+      if (tu.EstimatedWattsSaved > 1) {
+        const mSave = ((tu.EstimatedWattsSaved * 8 * 30) / 1000) * (cfg.TariffPerKwh || 0.85);
+        $("ccAlSave").textContent = fmtMoney(mSave, cur);
+      } else {
+        $("ccAlSave").textContent = gm.Active ? "Em Jogo" : fmtMoney(s.TodayCost || 0, cur);
+      }
+    }
+
+    const evList = $("ccEventList");
+    if (evList) {
+      const evs = [];
+      if (gm.Active) {
+        evs.push({ cls: "purple", title: `${gm.GameName || "Jogo"} em execução — Stock 100%`, meta: "Polling leve CPU/GPU • Mini Widget click-through", tag: "AO VIVO", tagCls: "green" });
+      } else {
+        evs.push({ cls: "purple", title: "Auto Modo Jogo + ETW FPS prontos", meta: "Libera Stock 100% e HUD click-through ao jogar", tag: cfg.AutoGameMode ? "PRONTO" : "OFF", tagCls: "" });
+      }
+      if (s.NextMonthResetDate) {
+        evs.push({ cls: "cyan", title: `Reset mensal automático em ${formatShortDate(s.NextMonthResetDate)}`, meta: `Faltam ${s.DaysUntilMonthReset || 1}d • Arquiva relatório mensal`, tag: "AUTO", tagCls: "" });
+      }
+      evs.push({
+        cls: tu.ThermalGuardTriggered ? "amber" : "green",
+        title: tu.ThermalGuardTriggered ? "Thermal Guard ativo — reduzindo carga!" : "Proteção Térmica & USB Shield",
+        meta: `Limite ${fmtNum(cfg.ThermalGuardLimitC || 85, 0)}°C • HidSharp desativado • ASPM ${tu.PcieAspmEco ? "On" : "Off"}`,
+        tag: cfg.ThermalGuardEnabled !== false ? "ATIVO" : "OFF",
+        tagCls: cfg.ThermalGuardEnabled !== false ? "green" : ""
+      });
+      if (t.MinDiskHealthPercent !== null && t.MinDiskHealthPercent !== undefined) {
+        evs.push({
+          cls: t.MinDiskHealthPercent < 60 ? "amber" : "green",
+          title: `Saúde SSD S.M.A.R.T.: ${t.MinDiskHealthPercent}%`,
+          meta: `Temperatura máx: ${t.MaxStorageTempC != null ? fmtNum(t.MaxStorageTempC, 0) + "°C" : "--"} • Proteção -90% escritas`,
+          tag: t.MinDiskHealthPercent < 60 ? "ATENÇÃO" : "OK",
+          tagCls: t.MinDiskHealthPercent < 60 ? "amber" : "green"
+        });
+      }
+      evList.innerHTML = evs.slice(0, 4).map((e) => `
+        <div class="cc-ev-row ${e.cls}">
+          <div style="min-width:0">
+            <div class="cc-ev-title">${esc(e.title)}</div>
+            <div class="cc-ev-meta">${esc(e.meta)}</div>
+          </div>
+          <span class="cc-ev-tag ${e.tagCls}">${esc(e.tag)}</span>
+        </div>
+      `).join("");
+    }
+
+    // 30-day real daily kWh glowing micro-bars
+    const d30El = $("ccDays30Bars");
+    const d30 = (s.Last30Days && s.Last30Days.length > 0) ? s.Last30Days : (s.Last14Days || []);
+    if ($("ccDays30Summary")) {
+      const mTxt = `${fmtNum(s.MonthKwh || 0, 1)} kWh`;
+      const dTxt = (s.MonthDeltaKwhPercent != null)
+        ? ` • ${s.MonthDeltaKwhPercent > 0 ? "+" : ""}${fmtNum(s.MonthDeltaKwhPercent, 1)}%`
+        : "";
+      $("ccDays30Summary").textContent = mTxt + dTxt;
+    }
+    if (d30El && d30.length > 0) {
+      const padded = d30.length >= 30 ? d30.slice(-30) : Array(30 - d30.length).fill({ Date: "", EnergyKwh: 0 }).concat(d30);
+      const maxKwh = Math.max(0.5, ...padded.map((d) => d.EnergyKwh || 0));
+      d30El.innerHTML = padded.map((d) => {
+        const kwh = d.EnergyKwh || 0;
+        if (kwh <= 0.001) return `<div class="cc-d30-bar empty" style="height:24%" title="${d.Date ? formatDateBr(d.Date) + ': 0 kWh' : 'Sem registro'}"></div>`;
+        const hPct = Math.max(28, Math.round((kwh / maxKwh) * 100));
+        const cls = hPct >= 82 ? "high" : (hPct >= 55 ? "mid" : "");
+        const cost = kwh * (cfg.TariffPerKwh || 0.85);
+        return `<div class="cc-d30-bar ${cls}" style="height:${hPct}%" title="${formatDateBr(d.Date)}: ${fmtNum(kwh, 2)} kWh (${fmtMoney(cost, cur)})"></div>`;
+      }).join("");
+    }
+  }
+
   function renderOverviewPower(t) {
     const tbody = $("tblOverviewPower");
+    if (!tbody) return;
     if (!t.PowerSensors || t.PowerSensors.length === 0) {
       tbody.innerHTML = '<tr><td colspan="4" class="muted">Nenhum sensor de potência reportado.</td></tr>';
       return;
@@ -1477,12 +1866,19 @@
       { label: "Armazenamento (Máx)", val: t.MaxStorageTempC, sub: (t.StorageNames && t.StorageNames[0]) || "SSD / HD" }
     ];
 
-    $("thermalCards").innerHTML = cards.map((c) => {
+    $("thermalCards").innerHTML = cards.map((c, i) => {
       const col = tempColor(c.val, cfg.TempWarningC, cfg.TempCriticalC);
+      const st = c.val !== null && c.val !== undefined ? tempStatus(c.val, cfg.TempWarningC, cfg.TempCriticalC) : { cls: "cool", label: "--" };
+      const markerPct = c.val !== null && c.val !== undefined ? Math.max(4, Math.min(96, ((c.val - 20) / 80) * 100)) : 20;
+      const accentCls = i === 1 ? "accent-green" : (i === 2 ? "accent-amber" : (i === 3 ? "accent-purple" : ""));
       return `
-        <div class="mini-stat-card">
-          <div class="mini-stat-label">${esc(c.label)}</div>
+        <div class="mini-stat-card ${accentCls}">
+          <div class="mini-stat-head">
+            <div class="mini-stat-label">${esc(c.label)}</div>
+            <span class="status-tag ${st.cls}">${st.label}</span>
+          </div>
           <div class="mini-stat-val" style="color:${col}">${c.val !== null && c.val !== undefined ? fmtNum(c.val, 1) + " °C" : "-- °C"}</div>
+          <div class="cc-temp-bar" style="margin:6px 0 6px"><div class="cc-temp-marker" style="left:${markerPct.toFixed(1)}%"></div></div>
           <div class="mini-stat-sub">${esc(c.sub || "")}</div>
         </div>
       `;
@@ -1558,19 +1954,57 @@
     }
 
     const highlights = [
-      { label: r1Label, item: r1, fallback: "Não exposto pela placa-mãe" },
-      { label: r2Label, item: r2, fallback: "Não exposto pela placa-mãe" },
-      { label: "CPU VCore / VID", item: rVcore, fallback: t.CpuName },
-      { label: "GPU Core Voltage", item: rGpu, fallback: t.GpuName }
+      { label: r1Label, item: r1, fallback: "Não exposto pela placa-mãe", nominal: r1Label.includes("12V") ? 12.0 : (r1Label.includes("3.3V") ? 3.3 : null) },
+      { label: r2Label, item: r2, fallback: "Não exposto pela placa-mãe", nominal: r2Label.includes("5V") ? 5.0 : null },
+      { label: "CPU VCore / VID", item: rVcore, fallback: t.CpuName, isVcore: true },
+      { label: "GPU Core Voltage", item: rGpu, fallback: t.GpuName, isVcore: true }
     ];
 
-    $("voltHighlights").innerHTML = highlights.map((h) => `
-      <div class="mini-stat-card">
-        <div class="mini-stat-label">${esc(h.label)}</div>
-        <div class="mini-stat-val green">${h.item ? fmtNum(h.item.Value, 3) + " V" : "-- V"}</div>
-        <div class="mini-stat-sub">${esc(h.item ? `${h.item.SensorName} (Mín ${fmtNum(h.item.Min, 3)} / Máx ${fmtNum(h.item.Max, 3)})` : h.fallback)}</div>
-      </div>
-    `).join("");
+    $("voltHighlights").innerHTML = highlights.map((h) => {
+      const v = h.item ? h.item.Value : null;
+      const isWarn = h.item && h.item.AtxStatus === "warn";
+      let markerPct = 50;
+      let minLbl = "--";
+      let midLbl = "Nominal";
+      let maxLbl = "--";
+      let barCls = "atx-bar";
+      if (v !== null) {
+        if (h.nominal) {
+          const lo = h.nominal * 0.95;
+          const hi = h.nominal * 1.05;
+          markerPct = Math.max(4, Math.min(96, ((v - lo) / (hi - lo)) * 100));
+          minLbl = `${fmtNum(lo, 2)}V`;
+          midLbl = `${fmtNum(h.nominal, 2)}V`;
+          maxLbl = `${fmtNum(hi, 2)}V`;
+        } else {
+          barCls = "atx-bar vcore";
+          const lo = 0.65;
+          const hi = 1.45;
+          markerPct = Math.max(4, Math.min(96, ((v - lo) / (hi - lo)) * 100));
+          minLbl = `${fmtNum(h.item.Min, 3)}V`;
+          midLbl = "Mín / Máx";
+          maxLbl = `${fmtNum(h.item.Max, 3)}V`;
+        }
+      }
+      const badgeHtml = !h.item
+        ? '<span class="status-tag cool">N/D</span>'
+        : (isWarn ? '<span class="status-tag crit">ATX ±5%!</span>' : (h.isVcore ? '<span class="status-tag cool">LIVE</span>' : '<span class="status-tag ok">ATX OK</span>'));
+      const accentCls = isWarn ? "accent-red" : (h.isVcore ? "accent-purple" : "accent-green");
+      return `
+        <div class="mini-stat-card ${accentCls}">
+          <div class="mini-stat-head">
+            <div class="mini-stat-label">${esc(h.label)}</div>
+            ${badgeHtml}
+          </div>
+          <div class="mini-stat-val ${isWarn ? "red" : "green"}">${v !== null ? fmtNum(v, 3) + " V" : "-- V"}</div>
+          <div class="atx-bar-wrap">
+            <div class="${barCls}"><div class="atx-marker" style="left:${markerPct.toFixed(1)}%"></div></div>
+            <div class="atx-ticks"><span>${minLbl}</span><span>${midLbl}</span><span>${maxLbl}</span></div>
+          </div>
+          <div class="mini-stat-sub">${esc(h.item ? h.item.SensorName : h.fallback)}</div>
+        </div>
+      `;
+    }).join("");
 
     const cat = $("filterVoltCat").value;
     const q = ($("searchVoltage").value || "").trim().toLowerCase();
@@ -1694,7 +2128,7 @@
               </div>
 
               <div class="disk-metrics-grid">
-                <div class="disk-metric">
+                <div class="disk-metric accent-green">
                   <span>Temperatura</span>
                   <strong style="color:${tCol}">${d.TemperatureC !== null && d.TemperatureC !== undefined ? fmtNum(d.TemperatureC, 0) + " °C" : "-- °C"}</strong>
                 </div>
@@ -1702,7 +2136,7 @@
                   <span>Total Gravado (TBW)</span>
                   <strong class="cyan">${fmtStorageData(d.TotalWrittenGb)}</strong>
                 </div>
-                <div class="disk-metric">
+                <div class="disk-metric accent-purple">
                   <span>Total Lido</span>
                   <strong>${fmtStorageData(d.TotalReadGb)}</strong>
                 </div>
@@ -1714,7 +2148,7 @@
                   <span>Nº de Ligações</span>
                   <strong>${d.PowerOnCount ? fmtNum(d.PowerOnCount, 0) + "x" : "--"}</strong>
                 </div>
-                <div class="disk-metric">
+                <div class="disk-metric accent-amber">
                   <span>Armazenamento (${fmtNum(d.TotalSizeGb, 0)} GB)</span>
                   <strong>${usedGb !== null ? `${fmtNum(usedGb, 0)} GB usados (${fmtNum(d.UsedPercent, 0)}%)` : `${fmtNum(d.TotalSizeGb, 0)} GB`}</strong>
                   ${d.UsedPercent !== null && d.UsedPercent !== undefined ? `<div class="disk-space-bar"><div style="width:${Math.min(100, d.UsedPercent)}%"></div></div>` : ""}
@@ -2073,6 +2507,90 @@
         } else {
           $("scanStepCaption").textContent = "Análise 100% segura • Energia, Eco, Temperaturas & SSD";
         }
+      }
+
+      if ($("scanLiveScorePill")) $("scanLiveScorePill").textContent = `${diag.score} / 100 PTS`;
+      if ($("navScanScoreBadge")) $("navScanScoreBadge").textContent = String(diag.score);
+
+      // Render live protections checklist on right panel of Verificar
+      if ($("scanProtList")) {
+        const ecoActive = tu.ActiveProfile && tu.ActiveProfile !== "stock";
+        const autoGameOn = cfg.AutoGameMode !== false;
+        const autoEcoGames = !!cfg.AutoEcoOutsideGames;
+        const aspmSafe = !tu.PcieAspmEco;
+        const tgOn = cfg.ThermalGuardEnabled !== false;
+        const idleOn = !!cfg.AutoIdleEco;
+        const ultraLowOn = cfg.UltraLowBackgroundMode !== false;
+
+        const prots = [
+          {
+            ok: ecoActive || autoEcoGames,
+            title: "🌿 Perfil Eco Inteligente / Undervolt Seguro",
+            desc: ecoActive
+              ? `Ativo (${profMap[tu.ActiveProfile] || "Eco"} • EPP ${tu.CpuEpp ?? 0} • GPU ${tu.GpuPowerLimitPercent ?? 100}%) — derruba VCore e calor com fluidez`
+              : "Em Stock 100% — ative Eco Inteligente para economizar até 35% fora de jogos",
+            tag: ecoActive ? "ATIVO" : (autoEcoGames ? "AUTO" : "STOCK"),
+            cls: ecoActive ? "ok" : (autoEcoGames ? "cool" : "warn")
+          },
+          {
+            ok: autoGameOn,
+            title: "🎮 Auto Modo Jogo + Liberação Stock 100%",
+            desc: autoGameOn
+              ? "Detecta jogos automaticamente, libera 100% de performance e pausa sensores pesados"
+              : "Desativado — ative em Ajustes para liberar performance máxima ao abrir jogos",
+            tag: autoGameOn ? "ATIVO" : "OFF",
+            cls: autoGameOn ? "ok" : "warn"
+          },
+          {
+            ok: aspmSafe,
+            title: "🖱️ Blindagem USB & Mouse Sem Fio (Anti-Lag)",
+            desc: aspmSafe
+              ? "HidSharp desativado • PCIe ASPM seguro • Zero travamentos em periféricos sem fio"
+              : "PCIe ASPM Economia Máxima ligado — pode causar quedas em receptores USB",
+            tag: aspmSafe ? "BLINDADO" : "ATENÇÃO",
+            cls: aspmSafe ? "ok" : "warn"
+          },
+          {
+            ok: tgOn,
+            title: `🔥 Proteção Térmica (Thermal Guard ${cfg.ThermalGuardLimitC || 85}°C)`,
+            desc: tgOn
+              ? "Aplica redução segura automática caso CPU/GPU aqueça por 15s consecutivos"
+              : "Desativado — ative em Otimizar para proteção térmica automática",
+            tag: tgOn ? "ATIVO" : "OFF",
+            cls: tgOn ? "ok" : "warn"
+          },
+          {
+            ok: idleOn,
+            title: `💤 Modo Idle AFK (${cfg.AutoIdleMinutes || 10} min → Ultra Silencioso)`,
+            desc: idleOn
+              ? "Derruba o PC para consumo mínimo ao se afastar do teclado/mouse e restaura na hora"
+              : "Desativado — ative em Otimizar para economizar quando sair da frente do PC",
+            tag: idleOn ? "ATIVO" : "OFF",
+            cls: idleOn ? "ok" : "warn"
+          },
+          {
+            ok: ultraLowOn,
+            title: "🍃 Ultra-Low Footprint (EcoQoS + WebView2 Suspend)",
+            desc: ultraLowOn
+              ? "0% GPU/CPU minimizado ou na bandeja • –90% escritas no SSD"
+              : "Desativado — ative em Ajustes para consumo mínimo em segundo plano",
+            tag: ultraLowOn ? "0% IDLE" : "OFF",
+            cls: ultraLowOn ? "cool" : "warn"
+          }
+        ];
+
+        const okCount = prots.filter((p) => p.ok).length;
+        if ($("scanProtCountPill")) $("scanProtCountPill").textContent = `${okCount}/${prots.length} ATIVAS`;
+
+        $("scanProtList").innerHTML = prots.map((p) => `
+          <div class="scan-prot-item ${p.ok ? "ok" : "warn"}">
+            <div>
+              <div class="scan-prot-title">${p.title}</div>
+              <div class="scan-prot-desc">${esc(p.desc)}</div>
+            </div>
+            <span class="status-tag ${p.cls}">${p.tag}</span>
+          </div>
+        `).join("");
       }
     }
 
@@ -2478,6 +2996,7 @@
 
   function attachChartHover(canvasId) {
     const canvas = $(canvasId);
+    if (!canvas) return;
     const tip = $("chartTooltip");
     canvas.addEventListener("mousemove", (ev) => {
       const meta = state.hoverCharts[canvasId];
@@ -2560,29 +3079,113 @@
     tip.style.top = `${y}px`;
   }
 
-  function redrawAllCharts() {
+  function drawCcSpark(canvasId, arr, color, minV, maxV) {
+    const c = $(canvasId);
+    const p = prepCanvas(c);
+    if (!p || !arr || arr.length < 2) return;
+    const { ctx, w, h } = p;
+    const padY = 3;
+    const dx = (w - 6) / Math.max(1, arr.length - 1);
+    ctx.beginPath();
+    arr.forEach((v, idx) => {
+      const norm = Math.max(0, Math.min(1, (v - minV) / Math.max(1, maxV - minV)));
+      const x = idx * dx;
+      const y = h - padY - norm * (h - padY * 2);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.7;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.stroke();
+
+    const last = arr[arr.length - 1];
+    const norm = Math.max(0, Math.min(1, (last - minV) / Math.max(1, maxV - minV)));
+    ctx.beginPath();
+    ctx.arc((arr.length - 1) * dx, h - padY - norm * (h - padY * 2), 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+  }
+
+  function drawCcNetWave() {
+    const c = $("ccNetWave");
+    const p = prepCanvas(c);
+    if (!p) return;
+    const { ctx, w, h } = p;
     const col = themeColors();
-    drawLineChart("chartLivePower", state.powerSeries, [
-      { key: "wall", label: "Tomada", color: col.cyan, fill: true, width: 2.3 },
-      { key: "gpu", label: "GPU", color: col.green, fill: false, width: 1.8 },
-      { key: "cpu", label: "CPU", color: col.purple, fill: false, width: 1.8 }
-    ], "W", 80);
+    const down = state.ccSeries.down;
+    const up = state.ccSeries.up;
+    const pad = { l: 30, r: 8, t: 8, b: 16 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
 
-    drawLineChart("chartLiveTemps", state.tempSeries, [
-      { key: "cpu", label: "CPU", color: col.amber, fill: true, width: 2.2 },
-      { key: "gpu", label: "GPU", color: col.rose, fill: true, width: 2.2 }
-    ], "°C", 70);
+    const maxV = Math.max(50, ...down, ...up) * 1.25;
+    ctx.font = "9.5px 'Segoe UI', sans-serif";
+    ctx.fillStyle = col.axis;
+    ctx.textAlign = "right";
+    for (let i = 0; i <= 3; i++) {
+      const y = pad.t + ph - (ph * i) / 3;
+      ctx.strokeStyle = col.grid;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      const val = (maxV * i) / 3;
+      ctx.fillText(val >= 1024 ? `${(val / 1024).toFixed(0)}M` : `${Math.round(val)}K`, pad.l - 5, y + 3);
+    }
 
-    if (state.payload && state.payload.Summary) {
+    const plot = (arr, strokeCol, fillCol) => {
+      if (arr.length < 2) return;
+      const dx = pw / Math.max(1, arr.length - 1);
+      ctx.beginPath();
+      arr.forEach((v, i) => {
+        const x = pad.l + i * dx;
+        const y = pad.t + ph - Math.min(1, v / maxV) * ph;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = 2;
+      ctx.lineJoin = "round";
+      ctx.stroke();
+
+      ctx.lineTo(pad.l + (arr.length - 1) * dx, pad.t + ph);
+      ctx.lineTo(pad.l, pad.t + ph);
+      ctx.closePath();
+      const g = ctx.createLinearGradient(0, pad.t, 0, pad.t + ph);
+      g.addColorStop(0, fillCol);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.fill();
+    };
+
+    plot(down, col.cyan, "rgba(56,189,248,0.22)");
+    plot(up, col.purple, "rgba(167,139,250,0.18)");
+
+    ctx.fillStyle = col.axis;
+    ctx.textAlign = "left"; ctx.fillText("-60 s", pad.l, h - 3);
+    ctx.textAlign = "right"; ctx.fillText("agora", w - pad.r, h - 3);
+  }
+
+  function redrawAllCharts() {
+    if (document.hidden) return;
+    const col = themeColors();
+    if (state.view === "overview") {
+      const cs = state.ccSeries;
+      drawCcSpark("ccSpCpu", cs.cpu, col.cyan, 0, 100);
+      drawCcSpark("ccSpRam", cs.ram, col.purple, 0, 100);
+      drawCcSpark("ccSpGpu", cs.gpu, "#60a5fa", 0, 100);
+      drawCcSpark("ccSpWall", cs.wall, col.green, 40, Math.max(260, ...cs.wall) * 1.15);
+      drawCcNetWave();
+    }
+
+    if (state.payload && state.payload.Summary && state.view === "energy") {
       const days14 = state.payload.Summary.Last14Days || [];
-      drawBarChart("chartOverviewBars", days14.slice(-7), state.payload.Settings);
       drawBarChart("chartEnergy14Days", days14, state.payload.Settings);
       drawHourlyChart("chartHourlyToday", state.payload.Summary.HourlyWhToday, state.payload.Settings);
       drawMonthlyBarChart("chartEnergyMonthly", state.payload.Summary.MonthlyReports, state.payload.Settings);
     }
   }
 
-  ["chartLivePower", "chartLiveTemps", "chartOverviewBars", "chartEnergy14Days", "chartHourlyToday", "chartEnergyMonthly"].forEach(attachChartHover);
+  ["chartEnergy14Days", "chartHourlyToday", "chartEnergyMonthly"].forEach(attachChartHover);
   let resizeRaf = 0;
   window.addEventListener("resize", () => {
     if (window.innerWidth < 300 || window.innerHeight < 200) return;
@@ -2636,7 +3239,7 @@
     // Modo preview no navegador (dados simulados realistas para desenvolvimento/screenshots)
     const demoParams = new URLSearchParams(window.location.search || "");
     const demoLang = demoParams.get("lang") || "pt-BR";
-    const demoView = demoParams.get("view") || "scan";
+    const demoView = demoParams.get("view") || "overview";
     let tick = 0;
     const demoDays = [];
     const today = new Date();
@@ -2665,7 +3268,7 @@
 
       const demo = {
         Type: "telemetry",
-        AppVersion: "1.0.5",
+        AppVersion: "1.0.6",
         AppMemoryMb: 46.8,
         DataDirectory: "C:\\Users\\Demo\\AppData\\Local\\PcPowerMonitor",
         Settings: {
@@ -2696,7 +3299,7 @@
           CpuEpp: 65,
           CpuBoostMode: 3,
           PassiveCooling: true,
-          PcieAspmEco: true,
+          PcieAspmEco: false,
           HasDedicatedGpu: true,
           DedicatedGpuVendor: "AMD",
           DedicatedGpuName: "AMD Radeon RX 580 2048SP",
@@ -2741,6 +3344,12 @@
           GpuClockMhz: 1284,
           GpuFanRpm: 1420,
           MaxFanRpm: 1420,
+          NetDownloadKBps: 14800 + Math.sin(tick * 0.25) * 4200 + Math.random() * 1800,
+          NetUploadKBps: 2450 + Math.cos(tick * 0.3) * 850 + Math.random() * 450,
+          ActiveNetworkName: "Wi-Fi 5 GHz (585 Mbps)",
+          Networks: [
+            { AdapterName: "Wi-Fi 5 GHz", DownloadKBps: 14800, UploadKBps: 2450, DataDownloadedGb: 12.4, DataUploadedGb: 1.8 }
+          ],
           PowerSensors: [
             { HardwareType: "CPU", HardwareName: "Intel i5-12400F", SensorName: "CPU Package", Value: cpuW, Min: 14, Max: 65, Unit: "W" },
             { HardwareType: "GPU", HardwareName: "AMD RX 580", SensorName: "GPU Package", Value: gpuW, Min: 22, Max: 148, Unit: "W" }

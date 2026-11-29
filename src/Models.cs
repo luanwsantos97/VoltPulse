@@ -71,7 +71,7 @@ namespace PcPowerMonitor
             MinimizeToTrayOnClose = true;
             StartWithWindows = false;
             Theme = "dark";
-            StartView = "scan";
+            StartView = "monitor";
             EnableAlerts = true;
             MonthlyBudgetAlert = 0.0;
             ShowOverlay = false;
@@ -172,8 +172,8 @@ namespace PcPowerMonitor
 
         public static string NormalizeStartView(string view)
         {
-            if (string.Equals(view, "monitor", StringComparison.OrdinalIgnoreCase)) return "monitor";
-            return "scan";
+            if (string.Equals(view, "scan", StringComparison.OrdinalIgnoreCase)) return "scan";
+            return "monitor";
         }
 
         public static double GetDefaultTariffForCurrency(string isoCurrency)
@@ -467,6 +467,7 @@ namespace PcPowerMonitor
 
         public double[] HourlyWhToday { get; set; }
         public List<DailyEnergyRecord> Last14Days { get; set; }
+        public List<DailyEnergyRecord> Last30Days { get; set; }
         public List<DailyEnergyRecord> AllDays { get; set; }
         public List<MonthlyEnergyReport> MonthlyReports { get; set; }
 
@@ -474,6 +475,7 @@ namespace PcPowerMonitor
         {
             HourlyWhToday = new double[24];
             Last14Days = new List<DailyEnergyRecord>();
+            Last30Days = new List<DailyEnergyRecord>();
             AllDays = new List<DailyEnergyRecord>();
             MonthlyReports = new List<MonthlyEnergyReport>();
         }

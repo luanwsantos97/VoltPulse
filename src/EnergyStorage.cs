@@ -353,21 +353,22 @@ namespace PcPowerMonitor
                     summary.TodayAvgWatts = todayRec.AverageWatts;
                 }
 
-                for (int i = 13; i >= 0; i--)
+                for (int i = 29; i >= 0; i--)
                 {
                     DateTime d = today.AddDays(-i);
                     string k = d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
                     DailyEnergyRecord rec;
+                    DailyEnergyRecord copy;
                     if (_records.TryGetValue(k, out rec))
                     {
-                        summary.Last14Days.Add(new DailyEnergyRecord
+                        copy = new DailyEnergyRecord
                         {
                             Date = rec.Date,
                             EnergyWh = rec.EnergyWh,
                             ActiveSeconds = rec.ActiveSeconds,
                             PeakWatts = rec.PeakWatts,
                             SampleCount = rec.SampleCount
-                        });
+                        };
                         if (i < 7)
                         {
                             summary.WeekKwh += rec.EnergyKwh;
@@ -376,8 +377,10 @@ namespace PcPowerMonitor
                     }
                     else
                     {
-                        summary.Last14Days.Add(new DailyEnergyRecord { Date = k });
+                        copy = new DailyEnergyRecord { Date = k };
                     }
+                    summary.Last30Days.Add(copy);
+                    if (i < 14) summary.Last14Days.Add(copy);
                 }
 
                 summary.WeekCost = summary.WeekKwh * tariffPerKwh;

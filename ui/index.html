@@ -34,14 +34,20 @@
   </div>
 
   <div class="app-frame">
-    <!-- BARRA DE TITULO 100% INTEGRADA AO TEMA (Frameless Window) -->
+    <!-- BARRA DE TITULO 100% INTEGRADA AO TEMA (Frameless Command Center) -->
     <div class="window-titlebar" id="windowTitlebar">
       <div class="titlebar-drag" id="titlebarDrag">
         <span class="titlebar-dot">⚡</span>
         <span class="titlebar-text">VoltPulse</span>
-        <span class="titlebar-ver" id="titlebarVer">v1.0.0</span>
+        <span class="titlebar-ver" id="titlebarVer">v1.0.6</span>
         <span class="titlebar-pill game hidden" id="titlebarGameBadge">🎮 Modo Jogo</span>
         <button class="titlebar-pill update hidden" id="titlebarUpdateBtn">↑ Nova versão disponível</button>
+        <div class="titlebar-live" id="titlebarLive">
+          <span>CPU <strong id="tbCpuTemp">--°C</strong></span>
+          <span>GPU <strong id="tbGpuTemp">--°C</strong></span>
+          <span>Tomada <strong class="tb-cyan" id="tbWallWatts">-- W</strong></span>
+          <span>Mês <strong class="tb-green" id="tbMonthCost">--</strong></span>
+        </div>
       </div>
       <div class="window-controls">
         <button class="win-btn" id="btnWinMin" title="Minimizar">
@@ -75,9 +81,18 @@
       </div>
 
       <nav class="nav-slim">
-        <button class="nav-tile active" data-nav="scan" data-view="scan">
+        <button class="nav-tile active" data-nav="monitor" data-view="overview">
+          <span class="tile-badge" id="navTempBadge">--°</span>
           <span class="nav-tile-icon">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          </span>
+          <span class="nav-tile-lbl">Monitor</span>
+        </button>
+
+        <button class="nav-tile" data-nav="scan" data-view="scan">
+          <span class="tile-badge eco" id="navScanScoreBadge">--</span>
+          <span class="nav-tile-icon">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
               <path d="M12 3a9 9 0 0 1 7.79 4.5"/><path d="M19.79 16.5A9 9 0 0 1 4.21 16.5"/><path d="M4.21 7.5A9 9 0 0 1 12 3"/>
               <circle cx="12" cy="12" r="3.2"/>
             </svg>
@@ -85,33 +100,25 @@
           <span class="nav-tile-lbl">Verificar</span>
         </button>
 
-        <button class="nav-tile" data-nav="monitor" data-view="overview">
-          <span class="nav-tile-icon">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
-            <span class="tile-badge" id="navTempBadge">--°</span>
-          </span>
-          <span class="nav-tile-lbl">Monitor</span>
-        </button>
-
         <button class="nav-tile" data-nav="tuning" data-view="tuning">
+          <span class="tile-badge eco" id="navTuningBadge">Stock</span>
           <span class="nav-tile-icon">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9.5 12.5l1.8 1.8 3.6-4.2"/></svg>
-            <span class="tile-badge eco" id="navTuningBadge">Stock</span>
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9.5 12.5l1.8 1.8 3.6-4.2"/></svg>
           </span>
           <span class="nav-tile-lbl">Otimizar</span>
         </button>
 
         <button class="nav-tile" data-nav="tools" data-view="tools">
+          <span class="tile-badge rec hidden" id="navSessionPill">REC</span>
           <span class="nav-tile-icon">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="12" y1="12" x2="12" y2="15"/><line x1="10.5" y1="13.5" x2="13.5" y2="13.5"/></svg>
-            <span class="tile-badge rec hidden" id="navSessionPill">REC</span>
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="12" y1="12" x2="12" y2="15"/><line x1="10.5" y1="13.5" x2="13.5" y2="13.5"/></svg>
           </span>
           <span class="nav-tile-lbl">Ferramentas</span>
         </button>
 
         <button class="nav-tile" data-nav="settings" data-view="settings">
           <span class="nav-tile-icon">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </span>
           <span class="nav-tile-lbl">Ajustes</span>
         </button>
@@ -145,7 +152,7 @@
       <!-- TOPBAR -->
       <header class="topbar" id="mainTopbar">
         <div>
-          <h1 class="page-title" id="pageTitle">Verificar</h1>
+          <h1 class="page-title" id="pageTitle">Monitor • Visão Geral</h1>
           <div class="hw-strip" id="hwStrip">Detectando componentes do PC...</div>
         </div>
         <div class="topbar-right">
@@ -155,7 +162,7 @@
       </header>
 
       <!-- SUB-ABAS DO MONITOR (aparece nas telas de telemetria detalhada) -->
-      <div class="monitor-subnav hidden" id="monitorSubnav">
+      <div class="monitor-subnav" id="monitorSubnav">
         <button class="subtab-btn active" data-view="overview">📊 Visão Geral</button>
         <button class="subtab-btn" data-view="energy">⚡ Energia &amp; Custos</button>
         <button class="subtab-btn" data-view="thermals">🌡️ Temperaturas</button>
@@ -170,88 +177,106 @@
         <button class="btn btn-sm btn-accent" id="alertBannerAction"></button>
       </div>
 
-      <!-- VIEW 0: VERIFICAR (Tela Hero Estilo Driver Booster × VoltPulse) -->
-      <section class="view active" id="view-scan">
+      <!-- VIEW 0: VERIFICAR (Central de Diagnóstico Command Center — 2 Colunas) -->
+      <section class="view" id="view-scan">
         <div class="scan-stage" id="scanHeroStage">
-          <!-- Pílula de Status Superior -->
-          <div class="scan-status-pill" id="scanBannerPill">
-            <span class="scan-pill-ico" id="scanBannerIco">i</span>
-            <span id="scanBannerText">Verifique para analisar consumo, eficiência, temperaturas e saúde do seu PC!</span>
-          </div>
+          <!-- COLUNA ESQUERDA: RADAR DE DIAGNÓSTICO + MINI KPIS -->
+          <div class="card scan-left-panel">
+            <div class="card-header" style="width:100%;margin-bottom:0">
+              <div class="card-title">🎯 CENTRAL DE DIAGNÓSTICO</div>
+              <span class="badge badge-ok" id="scanLiveScorePill">-- / 100 PTS</span>
+            </div>
 
-          <!-- Grande Botão Circular Animado (Estilo Driver Booster) -->
-          <div class="scan-orb-wrap">
-            <button type="button" class="scan-orb" id="btnRunScan" title="Clique para iniciar a verificação inteligente">
-              <svg class="scan-orb-svg" viewBox="0 0 240 240">
-                <defs>
-                  <linearGradient id="scanRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#38BDF8"/>
-                    <stop offset="100%" stop-color="#34D399"/>
-                  </linearGradient>
-                  <linearGradient id="scanRingWarn" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#F59E0B"/>
-                    <stop offset="100%" stop-color="#FB7185"/>
-                  </linearGradient>
-                </defs>
-                <!-- Anel de fundo -->
-                <circle cx="120" cy="120" r="106" fill="none" stroke="rgba(148,163,184,0.12)" stroke-width="10"/>
-                <!-- Marcações radiais internas de precisão -->
-                <circle cx="120" cy="120" r="88" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="6" stroke-dasharray="2 7.2"/>
-                <!-- 3 Arcos segmentados principais (rotacionam durante a verificação) -->
-                <g class="scan-arcs" id="scanArcsGroup">
-                  <circle cx="120" cy="120" r="100" fill="none" stroke="url(#scanRingGrad)" stroke-width="9" stroke-linecap="round" stroke-dasharray="185 443" stroke-dashoffset="0"/>
-                  <circle cx="120" cy="120" r="100" fill="none" stroke="url(#scanRingGrad)" stroke-width="9" stroke-linecap="round" stroke-dasharray="185 443" stroke-dashoffset="-209"/>
-                  <circle cx="120" cy="120" r="100" fill="none" stroke="url(#scanRingGrad)" stroke-width="9" stroke-linecap="round" stroke-dasharray="185 443" stroke-dashoffset="-418"/>
-                </g>
-              </svg>
-              <div class="scan-orb-core">
-                <span class="scan-orb-label" id="scanOrbLabel">VERIFICAR</span>
-                <span class="scan-orb-sub" id="scanOrbSub">-- W • --°C</span>
+            <!-- Grande Botão Circular Animado -->
+            <div class="scan-orb-wrap">
+              <button type="button" class="scan-orb" id="btnRunScan" title="Clique para iniciar a verificação inteligente">
+                <svg class="scan-orb-svg" viewBox="0 0 240 240">
+                  <defs>
+                    <linearGradient id="scanRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#38BDF8"/>
+                      <stop offset="100%" stop-color="#34D399"/>
+                    </linearGradient>
+                    <linearGradient id="scanRingWarn" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#F59E0B"/>
+                      <stop offset="100%" stop-color="#FB7185"/>
+                    </linearGradient>
+                  </defs>
+                  <circle cx="120" cy="120" r="106" fill="none" stroke="rgba(148,163,184,0.12)" stroke-width="8"/>
+                  <circle cx="120" cy="120" r="88" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="5" stroke-dasharray="2 7.2"/>
+                  <g class="scan-arcs" id="scanArcsGroup">
+                    <circle cx="120" cy="120" r="100" fill="none" stroke="url(#scanRingGrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="185 443" stroke-dashoffset="0"/>
+                    <circle cx="120" cy="120" r="100" fill="none" stroke="url(#scanRingGrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="185 443" stroke-dashoffset="-209"/>
+                    <circle cx="120" cy="120" r="100" fill="none" stroke="url(#scanRingGrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="185 443" stroke-dashoffset="-418"/>
+                  </g>
+                </svg>
+                <div class="scan-orb-core">
+                  <span class="scan-orb-label" id="scanOrbLabel">VERIFICAR</span>
+                  <span class="scan-orb-sub" id="scanOrbSub">-- W • --°C</span>
+                </div>
+              </button>
+              <div class="scan-step-caption" id="scanStepCaption">Análise 100% segura • Energia, Eco, Temperaturas &amp; SSD</div>
+            </div>
+
+            <!-- 4 Mini-Cards Ao Vivo + Botão Ação -->
+            <div style="width:100%;display:flex;flex-direction:column;gap:9px">
+              <div class="scan-quick-strip">
+                <button type="button" class="scan-qchip" data-goto="overview">
+                  <span class="qchip-lbl">Tomada</span>
+                  <strong class="cyan" id="scanQWatts">-- W</strong>
+                </button>
+                <button type="button" class="scan-qchip" data-goto="thermals">
+                  <span class="qchip-lbl">Temps</span>
+                  <strong id="scanQTemps">--° / --°</strong>
+                </button>
+                <button type="button" class="scan-qchip" data-goto="disks">
+                  <span class="qchip-lbl">SSD</span>
+                  <strong class="green" id="scanQDisk">--%</strong>
+                </button>
+                <button type="button" class="scan-qchip" data-goto="tuning">
+                  <span class="qchip-lbl">Perfil</span>
+                  <strong class="purple" id="scanQProfile">Stock</strong>
+                </button>
               </div>
-            </button>
-            <div class="scan-step-caption" id="scanStepCaption">Análise 100% segura • Energia, Eco, Temperaturas &amp; SSD</div>
+
+              <button type="button" class="btn btn-primary" id="btnRunScanAlt" style="width:100%">⚡ Rodar Verificação Completa Agora</button>
+
+              <!-- Atalhos de Hardware -->
+              <div class="hw-dock" id="hwDock">
+                <button type="button" class="hw-dock-btn" data-goto="overview" id="dockSys" title="Consumo &amp; Sistema">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                </button>
+                <button type="button" class="hw-dock-btn" data-goto="settings" id="dockWin" title="Windows Admin &amp; PawnIO">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
+                </button>
+                <button type="button" class="hw-dock-btn" data-goto="thermals" id="dockCpu" title="Processador (CPU)">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="5"/><line x1="15" y1="1" x2="15" y2="5"/><line x1="9" y1="19" x2="9" y2="23"/><line x1="15" y1="19" x2="15" y2="23"/></svg>
+                </button>
+                <button type="button" class="hw-dock-btn" data-goto="tuning" id="dockGpu" title="Placa de Vídeo (GPU)">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="9" cy="12" r="2.5"/><circle cx="16" cy="12" r="2.5"/></svg>
+                </button>
+                <button type="button" class="hw-dock-btn" data-goto="system" id="dockRam" title="Memória RAM">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="7" width="20" height="10" rx="1.5"/><line x1="6" y1="10" x2="6" y2="14"/><line x1="10" y1="10" x2="10" y2="14"/><line x1="14" y1="10" x2="14" y2="14"/><line x1="18" y1="10" x2="18" y2="14"/></svg>
+                </button>
+                <button type="button" class="hw-dock-btn" data-goto="disks" id="dockSsd" title="SSD &amp; Armazenamento">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="14" x2="22" y2="14"/><circle cx="7" cy="17" r="1"/></svg>
+                </button>
+              </div>
+            </div>
           </div>
 
-          <!-- Resumo Ao Vivo Discreto na Base -->
-          <div class="scan-quick-strip">
-            <button type="button" class="scan-qchip" data-goto="overview">
-              <span class="qchip-lbl">Tomada</span>
-              <strong class="cyan" id="scanQWatts">-- W</strong>
-            </button>
-            <button type="button" class="scan-qchip" data-goto="thermals">
-              <span class="qchip-lbl">CPU / GPU</span>
-              <strong id="scanQTemps">--° / --°</strong>
-            </button>
-            <button type="button" class="scan-qchip" data-goto="disks">
-              <span class="qchip-lbl">Saúde SSD</span>
-              <strong class="green" id="scanQDisk">--%</strong>
-            </button>
-            <button type="button" class="scan-qchip" data-goto="tuning">
-              <span class="qchip-lbl">Perfil Eco</span>
-              <strong class="purple" id="scanQProfile">Stock</strong>
-            </button>
-          </div>
+          <!-- COLUNA DIREITA: OTIMIZAÇÕES & PROTEÇÕES DO SISTEMA AO VIVO -->
+          <div class="card scan-right-panel">
+            <div class="card-header" style="margin-bottom:4px">
+              <div class="card-title">✓ OTIMIZAÇÕES &amp; PROTEÇÕES DO SISTEMA</div>
+              <span class="badge badge-ok" id="scanProtCountPill">Verificando...</span>
+            </div>
 
-          <!-- Barra Flutuante Direita de Hardware (Estilo Driver Booster) -->
-          <div class="hw-dock" id="hwDock">
-            <button type="button" class="hw-dock-btn" data-goto="overview" id="dockSys" title="Consumo &amp; Sistema">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-            </button>
-            <button type="button" class="hw-dock-btn" data-goto="settings" id="dockWin" title="Windows Admin &amp; PawnIO">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
-            </button>
-            <button type="button" class="hw-dock-btn" data-goto="thermals" id="dockCpu" title="Processador (CPU)">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="5"/><line x1="15" y1="1" x2="15" y2="5"/><line x1="9" y1="19" x2="9" y2="23"/><line x1="15" y1="19" x2="15" y2="23"/></svg>
-            </button>
-            <button type="button" class="hw-dock-btn" data-goto="tuning" id="dockGpu" title="Placa de Vídeo (GPU)">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="9" cy="12" r="2.5"/><circle cx="16" cy="12" r="2.5"/></svg>
-            </button>
-            <button type="button" class="hw-dock-btn" data-goto="system" id="dockRam" title="Memória RAM">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="7" width="20" height="10" rx="1.5"/><line x1="6" y1="10" x2="6" y2="14"/><line x1="10" y1="10" x2="10" y2="14"/><line x1="14" y1="10" x2="14" y2="14"/><line x1="18" y1="10" x2="18" y2="14"/></svg>
-            </button>
-            <button type="button" class="hw-dock-btn" data-goto="disks" id="dockSsd" title="SSD &amp; Armazenamento">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="14" x2="22" y2="14"/><circle cx="7" cy="17" r="1"/></svg>
-            </button>
+            <div class="scan-status-pill" id="scanBannerPill">
+              <span class="scan-pill-ico" id="scanBannerIco">i</span>
+              <span id="scanBannerText">Verifique para analisar consumo, eficiência, temperaturas e saúde do seu PC!</span>
+            </div>
+
+            <div class="scan-prot-list" id="scanProtList"></div>
           </div>
         </div>
 
@@ -293,120 +318,438 @@
         </div>
       </section>
 
-      <!-- VIEW 1: OVERVIEW -->
-      <section class="view" id="view-overview">
-        <!-- 4 KPI Cards -->
-        <div class="kpi-grid">
-          <div class="kpi-card accent-cyan">
-            <div class="kpi-head">
-              <span data-i18n="kpi_now">AGORA (TOMADA EST.)</span>
-              <span class="kpi-chip cyan" id="kpiEffChip">85% PSU</span>
-            </div>
-            <div class="kpi-value" id="kpiNowWatts">-- W</div>
-            <div class="kpi-sub" id="kpiNowSub">CPU --W • GPU --W • Base --W</div>
-          </div>
+      <!-- VIEW 1: OVERVIEW (COMMAND CENTER — GPU-OPTIMIZED) -->
+      <section class="view active" id="view-overview">
+        <div class="cc-grid" id="ccGrid">
 
-          <div class="kpi-card accent-green">
-            <div class="kpi-head">
-              <span data-i18n="kpi_today">CONSUMO HOJE</span>
-              <span class="kpi-chip green" id="kpiTodayHours">0m</span>
-            </div>
-            <div class="kpi-value" id="kpiTodayCost">--</div>
-            <div class="kpi-sub" id="kpiTodaySub">-- kWh • Média --W • Pico --W</div>
-          </div>
-
-          <div class="kpi-card accent-purple">
-            <div class="kpi-head">
-              <span data-i18n="kpi_week">SEMANA (7 DIAS)</span>
-              <span class="kpi-chip purple" id="kpiWeekDays">0d</span>
-            </div>
-            <div class="kpi-value" id="kpiWeekCost">--</div>
-            <div class="kpi-sub" id="kpiWeekSub">-- kWh • Média -- kWh/dia</div>
-          </div>
-
-          <div class="kpi-card accent-amber">
-            <div class="kpi-head">
-              <span data-i18n="kpi_month">MÊS ATUAL</span>
-              <span class="kpi-chip amber" data-i18n="kpi_proj">PROJEÇÃO</span>
-            </div>
-            <div class="kpi-value" id="kpiMonthCost">--</div>
-            <div class="kpi-sub" id="kpiMonthSub">Proj. mês: --</div>
-          </div>
-        </div>
-
-        <!-- 4 Radial Gauges -->
-        <div class="gauge-grid">
-          <div class="card gauge-card">
-            <div class="gauge-wrap">
-              <svg class="gauge-svg" viewBox="0 0 140 120">
-                <path class="gauge-track" d="M 24 102 A 54 54 0 1 1 116 102" />
-                <path class="gauge-fill" id="gCpuTempFill" d="M 24 102 A 54 54 0 1 1 116 102" />
-              </svg>
-              <div class="gauge-center">
-                <div class="gauge-val" id="gCpuTempVal">--°C</div>
-                <div class="gauge-tag" id="gCpuTempTag">CPU Temp</div>
+          <!-- COLUMN 1: EQUIPAMENTO (HERO PC RIG) -->
+          <div class="cc-panel cc-equip-panel">
+            <div class="cc-head">
+              <div class="cc-title"><span class="cc-ico">🖥</span> EQUIPAMENTO</div>
+              <div class="cc-quick-actions">
+                <button type="button" class="cc-mini-btn" id="ccQuickEco" title="Alternar Eco Inteligente">🌿 Eco</button>
+                <button type="button" class="cc-mini-btn" id="ccQuickStock" title="Padrão Stock 100%">⚖️ Stock</button>
+                <button type="button" class="cc-mini-btn scan" id="ccQuickScan" title="Rodar Verificação 1-Clique">⚡ Verificar</button>
               </div>
             </div>
-            <div class="gauge-footer">
-              <span id="gCpuLoad">Uso: --%</span>
-              <span id="gCpuClock">-- MHz</span>
+
+            <div class="cc-status-center">
+              <span class="cc-pill green" id="ccRigStatusPill"><span class="cc-dot-pulse"></span> <span id="ccRigStatusText">OPERACIONAL • PRONTO</span></span>
+            </div>
+
+            <div class="cc-rig-stage" id="ccRigStage">
+              <div class="cc-scan-beam"></div>
+
+              <!-- 4 Floating HUD Callouts -->
+              <div class="cc-hud tl" data-goto="thermals" title="Ver Temperaturas & CPU">
+                <div class="cc-hud-lbl"><span class="cc-hud-dot cyan"></span> CPU</div>
+                <div class="cc-hud-val tabular" id="ccHudCpu">--<span>%</span></div>
+                <div class="cc-hud-sub tabular" id="ccHudCpuSub">--°C • -- GHz</div>
+              </div>
+
+              <div class="cc-hud tr" data-goto="system" title="Ver Memória & Processos">
+                <div class="cc-hud-lbl"><span class="cc-hud-dot purple"></span> MEMÓRIA</div>
+                <div class="cc-hud-val tabular" id="ccHudRam">--<span>%</span></div>
+                <div class="cc-hud-sub tabular" id="ccHudRamSub">-- / -- GB</div>
+              </div>
+
+              <div class="cc-hud bl" data-goto="thermals" title="Ver GPU & Temperaturas">
+                <div class="cc-hud-lbl"><span class="cc-hud-dot green"></span> <span id="ccHudGpuTag">GPU</span></div>
+                <div class="cc-hud-val tabular" id="ccHudGpu">--<span>%</span></div>
+                <div class="cc-hud-sub tabular" id="ccHudGpuSub">--°C • -- W</div>
+              </div>
+
+              <div class="cc-hud br" data-goto="energy" title="Ver Energia & Custos">
+                <div class="cc-hud-lbl"><span class="cc-hud-dot teal"></span> TOMADA</div>
+                <div class="cc-hud-val tabular" id="ccHudWall">--<span>W</span></div>
+                <div class="cc-hud-sub tabular" id="ccHudWallSub">--/h</div>
+              </div>
+
+              <!-- Rotating Holographic Base Platform (pure GPU transform, zero blur filter) -->
+              <svg class="cc-holo-wrap" viewBox="0 0 360 150" aria-hidden="true">
+                <defs>
+                  <radialGradient id="ccHoloGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.30"/>
+                    <stop offset="65%" stop-color="#0ea5e9" stop-opacity="0.07"/>
+                    <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <ellipse cx="180" cy="82" rx="164" ry="56" fill="url(#ccHoloGlow)"/>
+                <g transform="translate(10,7) scale(1, 0.36) translate(0, 125)">
+                  <circle class="cc-spin-slow" cx="170" cy="75" r="142" fill="none" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="14 10 4 10"/>
+                  <circle class="cc-spin-rev" cx="170" cy="75" r="118" fill="none" stroke="#34d399" stroke-opacity="0.38" stroke-width="1.5" stroke-dasharray="6 14"/>
+                  <circle cx="170" cy="75" r="94" fill="none" stroke="#38bdf8" stroke-opacity="0.20" stroke-width="1"/>
+                </g>
+              </svg>
+
+              <!-- Isometric Animated Obsidian Desktop PC Rig (zero SVG blur filter for ultra-low GPU) -->
+              <svg class="cc-rig-svg" viewBox="0 0 380 270" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="ccCaseTop" x1="80" y1="28" x2="290" y2="110" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#273449"/>
+                    <stop offset="100%" stop-color="#111827"/>
+                  </linearGradient>
+                  <linearGradient id="ccCaseLeft" x1="85" y1="65" x2="185" y2="235" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#182234"/>
+                    <stop offset="100%" stop-color="#0a101c"/>
+                  </linearGradient>
+                  <linearGradient id="ccCaseGlass" x1="185" y1="75" x2="305" y2="220" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#0f1d33" stop-opacity="0.94"/>
+                    <stop offset="100%" stop-color="#060b16" stop-opacity="0.98"/>
+                  </linearGradient>
+                  <linearGradient id="ccLedCyan" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8"/>
+                    <stop offset="100%" stop-color="#34d399"/>
+                  </linearGradient>
+                  <linearGradient id="ccGpuGlow" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#a78bfa"/>
+                    <stop offset="100%" stop-color="#38bdf8"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- Leader lines to callouts -->
+                <path d="M54 44 L118 74 L165 98" stroke="#38bdf8" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="3 3"/>
+                <path d="M326 44 L268 74 L236 104" stroke="#a78bfa" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="3 3"/>
+                <path d="M54 226 L124 196 L195 162" stroke="#34d399" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="3 3"/>
+                <path d="M326 226 L266 200 L224 196" stroke="#67e8f9" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="3 3"/>
+
+                <!-- Chassis Top -->
+                <polygon points="188,28 294,68 192,108 86,68" fill="url(#ccCaseTop)" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="1.2"/>
+                <line x1="152" y1="54" x2="218" y2="79" stroke="#38bdf8" stroke-opacity="0.18" stroke-width="2" stroke-linecap="round"/>
+                <line x1="166" y1="48" x2="232" y2="73" stroke="#38bdf8" stroke-opacity="0.18" stroke-width="2" stroke-linecap="round"/>
+                <line x1="180" y1="42" x2="246" y2="67" stroke="#38bdf8" stroke-opacity="0.18" stroke-width="2" stroke-linecap="round"/>
+
+                <!-- Front Mesh Face + RGB Edge -->
+                <polygon points="86,68 192,108 192,232 86,192" fill="url(#ccCaseLeft)" stroke="#334155" stroke-width="1.2"/>
+                <line x1="189" y1="109" x2="189" y2="230" stroke="url(#ccLedCyan)" stroke-width="2.6"/>
+
+                <!-- 3 Front Animated Intake Fans -->
+                <g transform="translate(136,118) skewY(20)">
+                  <circle cx="0" cy="0" r="15" fill="#08101e" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="1.3"/>
+                  <g class="cc-rig-fan">
+                    <path d="M0 -11 C5 -6 5 -2 0 0 C-5 -2 -5 -6 0 -11 Z" fill="#38bdf8" fill-opacity="0.6"/>
+                    <path d="M10 5 C4 8 0 6 0 0 C4 -2 8 0 10 5 Z" fill="#34d399" fill-opacity="0.6"/>
+                    <path d="M-10 5 C-8 0 -4 -2 0 0 C0 6 -4 8 -10 5 Z" fill="#38bdf8" fill-opacity="0.6"/>
+                    <circle cx="0" cy="0" r="3" fill="#e0f2fe"/>
+                  </g>
+                </g>
+                <g transform="translate(136,154) skewY(20)">
+                  <circle cx="0" cy="0" r="15" fill="#08101e" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="1.3"/>
+                  <g class="cc-rig-fan">
+                    <path d="M0 -11 C5 -6 5 -2 0 0 C-5 -2 -5 -6 0 -11 Z" fill="#38bdf8" fill-opacity="0.6"/>
+                    <path d="M10 5 C4 8 0 6 0 0 C4 -2 8 0 10 5 Z" fill="#34d399" fill-opacity="0.6"/>
+                    <path d="M-10 5 C-8 0 -4 -2 0 0 C0 6 -4 8 -10 5 Z" fill="#38bdf8" fill-opacity="0.6"/>
+                    <circle cx="0" cy="0" r="3" fill="#e0f2fe"/>
+                  </g>
+                </g>
+                <g transform="translate(136,190) skewY(20)">
+                  <circle cx="0" cy="0" r="15" fill="#08101e" stroke="#34d399" stroke-opacity="0.55" stroke-width="1.3"/>
+                  <g class="cc-rig-fan">
+                    <path d="M0 -11 C5 -6 5 -2 0 0 C-5 -2 -5 -6 0 -11 Z" fill="#34d399" fill-opacity="0.6"/>
+                    <path d="M10 5 C4 8 0 6 0 0 C4 -2 8 0 10 5 Z" fill="#38bdf8" fill-opacity="0.6"/>
+                    <path d="M-10 5 C-8 0 -4 -2 0 0 C0 6 -4 8 -10 5 Z" fill="#34d399" fill-opacity="0.6"/>
+                    <circle cx="0" cy="0" r="3" fill="#d1fae5"/>
+                  </g>
+                </g>
+
+                <!-- Tempered Glass Side Panel & Internals -->
+                <polygon points="192,108 294,68 294,192 192,232" fill="url(#ccCaseGlass)" stroke="#38bdf8" stroke-opacity="0.32" stroke-width="1.2"/>
+                <polygon points="205,112 282,82 282,166 205,196" fill="#0b1322" stroke="#1e293b" stroke-width="1"/>
+                <polygon points="228,118 250,109 250,132 228,141" fill="#0f253d" stroke="#38bdf8" stroke-width="1.4"/>
+                <circle cx="239" cy="125" r="5" fill="none" stroke="#67e8f9" stroke-width="1.5"/>
+                <line x1="258" y1="104" x2="258" y2="130" stroke="#a78bfa" stroke-width="2.4" stroke-linecap="round"/>
+                <line x1="264" y1="101" x2="264" y2="127" stroke="#c4b5fd" stroke-width="2.4" stroke-linecap="round"/>
+                <polygon points="206,162 284,132 284,147 206,177" fill="#172033" stroke="url(#ccGpuGlow)" stroke-width="1.4"/>
+                <line x1="214" y1="165" x2="274" y2="142" stroke="#34d399" stroke-width="2"/>
+                <polygon points="194,198 292,160 292,190 194,228" fill="#09101d" stroke="#1e293b" stroke-width="1"/>
+
+                <!-- Anchor dots -->
+                <circle cx="239" cy="125" r="3.6" fill="#38bdf8"/>
+                <circle cx="261" cy="112" r="3.2" fill="#a78bfa"/>
+                <circle cx="242" cy="155" r="3.6" fill="#34d399"/>
+                <circle cx="224" cy="196" r="3.2" fill="#67e8f9"/>
+              </svg>
+            </div>
+
+            <!-- Hardware Identity -->
+            <div class="cc-rig-id">
+              <span class="cc-rig-name" id="ccRigName">VOLTPULSE-PC</span>
+              <span class="cc-pill cyan" id="ccRoleBadge">MONITOR ENERGIA</span>
+            </div>
+            <div class="cc-rig-sub" id="ccRigSub">Identificando hardware...</div>
+
+            <div class="cc-chip-row">
+              <span class="cc-micro-chip" id="ccChipMobo">--</span>
+              <span class="cc-micro-chip" id="ccChipEpp">EPP --</span>
+              <span class="cc-micro-chip" id="ccChipPawn">PawnIO --</span>
+              <span class="cc-micro-chip" id="ccChipVer">v1.0.6</span>
+            </div>
+
+            <div class="cc-spec-grid tabular">
+              <div class="cc-spec-box" data-goto="system">
+                <div class="cc-spec-lbl">● PROCESSADOR</div>
+                <div class="cc-spec-val" id="ccSpecCpu">--</div>
+                <div class="cc-spec-sub" id="ccSpecCpuSub">-- GHz</div>
+              </div>
+              <div class="cc-spec-box" data-goto="tuning">
+                <div class="cc-spec-lbl">● GPU</div>
+                <div class="cc-spec-val" id="ccSpecGpu">--</div>
+                <div class="cc-spec-sub" id="ccSpecGpuSub">--</div>
+              </div>
+              <div class="cc-spec-box" data-goto="system">
+                <div class="cc-spec-lbl">● MEMÓRIA</div>
+                <div class="cc-spec-val" id="ccSpecRam">-- GB</div>
+                <div class="cc-spec-sub" id="ccSpecRamSub">-- em uso</div>
+              </div>
+              <div class="cc-spec-box" data-goto="energy">
+                <div class="cc-spec-lbl">● GASTO HOJE</div>
+                <div class="cc-spec-val green" id="ccSpecTodayCost">--</div>
+                <div class="cc-spec-sub" id="ccSpecTodaySub">-- kWh</div>
+              </div>
+              <div class="cc-spec-box" data-goto="energy">
+                <div class="cc-spec-lbl">● MÊS ATUAL</div>
+                <div class="cc-spec-val cyan" id="ccSpecMonthCost">--</div>
+                <div class="cc-spec-sub" id="ccSpecMonthSub">Proj. --</div>
+              </div>
+              <div class="cc-spec-box" data-goto="disks">
+                <div class="cc-spec-lbl">● SSD S.M.A.R.T.</div>
+                <div class="cc-spec-val" id="ccSpecSsd">--%</div>
+                <div class="cc-spec-sub" id="ccSpecSsdSub">-- °C</div>
+              </div>
             </div>
           </div>
 
-          <div class="card gauge-card">
-            <div class="gauge-wrap">
-              <svg class="gauge-svg" viewBox="0 0 140 120">
-                <path class="gauge-track" d="M 24 102 A 54 54 0 1 1 116 102" />
-                <path class="gauge-fill" id="gGpuTempFill" d="M 24 102 A 54 54 0 1 1 116 102" />
-              </svg>
-              <div class="gauge-center">
-                <div class="gauge-val" id="gGpuTempVal">--°C</div>
-                <div class="gauge-tag" id="gGpuTempTag">GPU Temp</div>
+          <!-- COLUMN 2: RECURSOS + SAÚDE DO HARDWARE -->
+          <div class="cc-col-stack">
+            <!-- TOP: RECURSOS -->
+            <div class="cc-panel cc-res-panel">
+              <div class="cc-head">
+                <div class="cc-title"><span class="cc-ico">〰</span> RECURSOS</div>
+                <div class="cc-meta">tempo real • janela 60 s</div>
+              </div>
+
+              <div class="cc-res-body">
+                <!-- Concentric 3-Ring Score Gauge -->
+                <div class="cc-ring-box">
+                  <svg viewBox="0 0 140 140">
+                    <defs>
+                      <linearGradient id="ccGOuter" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#67e8f9"/>
+                      </linearGradient>
+                      <linearGradient id="ccGMid" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#818cf8"/>
+                      </linearGradient>
+                      <linearGradient id="ccGInner" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#2dd4bf"/>
+                      </linearGradient>
+                    </defs>
+                    <circle class="cc-ring-track" cx="70" cy="70" r="60" stroke-width="7"/>
+                    <circle class="cc-ring-arc" id="ccRingOuter" cx="70" cy="70" r="60" stroke="url(#ccGOuter)" stroke-width="7" stroke-dasharray="377" stroke-dashoffset="45"/>
+                    <circle class="cc-ring-track" cx="70" cy="70" r="49" stroke-width="6.5"/>
+                    <circle class="cc-ring-arc" id="ccRingMid" cx="70" cy="70" r="49" stroke="url(#ccGMid)" stroke-width="6.5" stroke-dasharray="308" stroke-dashoffset="110"/>
+                    <circle class="cc-ring-track" cx="70" cy="70" r="39" stroke-width="5.5"/>
+                    <circle class="cc-ring-arc" id="ccRingInner" cx="70" cy="70" r="39" stroke="url(#ccGInner)" stroke-width="5.5" stroke-dasharray="245" stroke-dashoffset="58"/>
+                  </svg>
+                  <div class="cc-ring-center">
+                    <div class="cc-ring-score tabular" id="ccOverallScore">--</div>
+                    <div class="cc-ring-lbl">SAÚDE GERAL</div>
+                  </div>
+                </div>
+
+                <!-- 4 On-Demand Sparklines -->
+                <div class="cc-spark-list">
+                  <div class="cc-spark-row">
+                    <div>
+                      <div class="cc-spark-name">CPU</div>
+                      <div class="cc-spark-sub tabular" id="ccSpCpuSub">-- GHz • --°C</div>
+                    </div>
+                    <canvas class="cc-spark-canvas" id="ccSpCpu"></canvas>
+                    <div class="cc-spark-val tabular" id="ccSpCpuVal">--<small>%</small></div>
+                  </div>
+
+                  <div class="cc-spark-row purple">
+                    <div>
+                      <div class="cc-spark-name">Memória</div>
+                      <div class="cc-spark-sub tabular" id="ccSpRamSub">-- / -- GB</div>
+                    </div>
+                    <canvas class="cc-spark-canvas" id="ccSpRam"></canvas>
+                    <div class="cc-spark-val tabular" id="ccSpRamVal">--<small>%</small></div>
+                  </div>
+
+                  <div class="cc-spark-row blue">
+                    <div>
+                      <div class="cc-spark-name" id="ccSpGpuTitle">GPU Dedicada</div>
+                      <div class="cc-spark-sub tabular" id="ccSpGpuSub">-- MHz • --°C</div>
+                    </div>
+                    <canvas class="cc-spark-canvas" id="ccSpGpu"></canvas>
+                    <div class="cc-spark-val tabular" id="ccSpGpuVal">--<small>%</small></div>
+                  </div>
+
+                  <div class="cc-spark-row green">
+                    <div>
+                      <div class="cc-spark-name">Consumo Tomada</div>
+                      <div class="cc-spark-sub tabular" id="ccSpWallSub">PSU --% • Base --W</div>
+                    </div>
+                    <canvas class="cc-spark-canvas" id="ccSpWall"></canvas>
+                    <div class="cc-spark-val tabular" id="ccSpWallVal">--<small>W</small></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="cc-res-footer tabular">
+                <div class="cc-rf-item"><span class="cc-rf-lbl">VCORE</span><span class="cc-rf-val" id="ccRfVcore">-- V</span></div>
+                <div class="cc-rf-item"><span class="cc-rf-lbl">CPU PKG</span><span class="cc-rf-val" id="ccRfCpuW">-- W</span></div>
+                <div class="cc-rf-item"><span class="cc-rf-lbl">GPU PKG</span><span class="cc-rf-val" id="ccRfGpuW">-- W</span></div>
+                <div class="cc-rf-item"><span class="cc-rf-lbl">FPS (ETW)</span><span class="cc-rf-val green" id="ccRfFps">Standby</span></div>
               </div>
             </div>
-            <div class="gauge-footer">
-              <span id="gGpuLoad">Uso: --%</span>
-              <span id="gGpuWatts">-- W</span>
+
+            <!-- BOTTOM: SAÚDE DO HARDWARE -->
+            <div class="cc-panel cc-hw-panel">
+              <div class="cc-head">
+                <div class="cc-title"><span class="cc-ico">⚙</span> SAÚDE DO HARDWARE</div>
+                <div class="cc-meta">
+                  <span id="ccHwSource">via PawnIO</span>
+                  <span class="cc-pill green" id="ccHwHealthPill">SAUDÁVEL</span>
+                </div>
+              </div>
+
+              <!-- 4 Thermal Gradient Progress Bars -->
+              <div class="cc-temp-grid tabular" data-goto="thermals" title="Clique para abrir Temperaturas">
+                <div class="cc-temp-tile">
+                  <div class="cc-temp-lbl">CPU PACKAGE</div>
+                  <div class="cc-temp-val" id="ccTCpu">-- <small>°C</small></div>
+                  <div class="cc-temp-bar"><div class="cc-temp-marker" id="ccTmCpu" style="left:25%"></div></div>
+                </div>
+                <div class="cc-temp-tile">
+                  <div class="cc-temp-lbl">GPU CORE</div>
+                  <div class="cc-temp-val" id="ccTGpu">-- <small>°C</small></div>
+                  <div class="cc-temp-bar"><div class="cc-temp-marker" id="ccTmGpu" style="left:25%"></div></div>
+                </div>
+                <div class="cc-temp-tile">
+                  <div class="cc-temp-lbl">GPU HOTSPOT</div>
+                  <div class="cc-temp-val" id="ccTHot">-- <small>°C</small></div>
+                  <div class="cc-temp-bar"><div class="cc-temp-marker" id="ccTmHot" style="left:30%"></div></div>
+                </div>
+                <div class="cc-temp-tile">
+                  <div class="cc-temp-lbl">VRM / NVME</div>
+                  <div class="cc-temp-val" id="ccTVrm">-- <small>°C</small></div>
+                  <div class="cc-temp-bar"><div class="cc-temp-marker" id="ccTmVrm" style="left:22%"></div></div>
+                </div>
+              </div>
+
+              <!-- Dynamic Spinning Fan Strip -->
+              <div class="cc-fan-strip tabular" id="ccFanStrip"></div>
+
+              <!-- PSU/Eco Cards + 12-Cell Matrix -->
+              <div class="cc-hw-bottom">
+                <div class="cc-psu-col tabular">
+                  <div class="cc-psu-card" data-goto="energy" title="Ver Energia & Custos">
+                    <div class="cc-psu-head">
+                      <span class="cc-psu-lbl" id="ccPsuLbl">TOMADA • 85% PSU</span>
+                      <span class="cc-psu-ok" id="ccPsuAtx">ATX OK</span>
+                    </div>
+                    <div class="cc-psu-val" id="ccPsuWatts">-- <small>W</small></div>
+                    <div class="cc-psu-bar"><div id="ccPsuBar" style="width:20%"></div></div>
+                  </div>
+                  <div class="cc-psu-card" data-goto="tuning" title="Abrir Eco & Undervolt">
+                    <div class="cc-psu-head">
+                      <span class="cc-psu-lbl" id="ccEcoLbl">PERFIL ECO</span>
+                      <span class="cc-psu-ok" id="ccEcoTag">STOCK</span>
+                    </div>
+                    <div class="cc-psu-val green" id="ccEcoVal">Stock</div>
+                    <div class="cc-psu-bar"><div id="ccEcoBar" class="green" style="width:30%"></div></div>
+                  </div>
+                </div>
+
+                <div class="cc-bay-panel" data-goto="voltages" title="Ver Voltagens ATX & Sensores">
+                  <div class="cc-bay-head">
+                    <span class="cc-bay-title">SENSORES ATX • S.M.A.R.T. • BLINDAGEM</span>
+                    <span class="cc-bay-sub" id="ccBayStatus">12/12 Nominal</span>
+                  </div>
+                  <div class="cc-bay-grid tabular" id="ccBayGrid"></div>
+                  <div class="cc-bay-foot">
+                    <span>Trilhas ATX ±5% • NVMe • Segurança</span>
+                    <span id="ccBayFootRight" class="green">● Tudo nominal</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="card gauge-card">
-            <div class="gauge-wrap">
-              <svg class="gauge-svg" viewBox="0 0 140 120">
-                <path class="gauge-track" d="M 24 102 A 54 54 0 1 1 116 102" />
-                <path class="gauge-fill" id="gPowerFill" d="M 24 102 A 54 54 0 1 1 116 102" />
-              </svg>
-              <div class="gauge-center">
-                <div class="gauge-val" id="gPowerVal">-- W</div>
-                <div class="gauge-tag" data-i18n="gauge_power">Carga Tomada</div>
+          <!-- COLUMN 3: TRÁFEGO DE REDE + ALERTAS & 30 DIAS -->
+          <div class="cc-col-stack">
+            <!-- TOP: TRÁFEGO DE REDE -->
+            <div class="cc-panel cc-net-panel">
+              <div class="cc-head">
+                <div class="cc-title"><span class="cc-ico">⇅</span> TRÁFEGO DE REDE</div>
+                <div class="cc-meta" id="ccNetAdapter">Adaptador ativo</div>
+              </div>
+
+              <div class="cc-net-kpis tabular">
+                <div>
+                  <div class="cc-nk-lbl">↓ DOWNLOAD</div>
+                  <div class="cc-nk-val cyan" id="ccNetDown">0,0<small>KB/s</small></div>
+                </div>
+                <div>
+                  <div class="cc-nk-lbl">↑ UPLOAD</div>
+                  <div class="cc-nk-val purple" id="ccNetUp">0,0<small>KB/s</small></div>
+                </div>
+                <div>
+                  <div class="cc-nk-lbl">PICO SESSÃO</div>
+                  <div class="cc-nk-val white" id="ccNetPeak">0,0<small>KB/s</small></div>
+                </div>
+              </div>
+
+              <div class="cc-wave-wrap">
+                <canvas id="ccNetWave"></canvas>
+              </div>
+
+              <div class="cc-net-footer tabular">
+                <span>Baixado <strong id="ccNetDlGb">--</strong></span>
+                <span>Enviado <strong id="ccNetUlGb">--</strong></span>
+                <span>Semana <strong id="ccWeekCostQuick">--</strong></span>
               </div>
             </div>
-            <div class="gauge-footer">
-              <span id="gPowerComp">Comp: -- W</span>
-              <span id="gPowerHour">-- /h</span>
+
+            <!-- BOTTOM: ALERTAS, EVENTOS & 30-DAY BARS -->
+            <div class="cc-panel cc-alert-panel">
+              <div class="cc-head">
+                <div class="cc-title"><span class="cc-ico">🔔</span> ALERTAS &amp; EVENTOS</div>
+                <button type="button" class="cc-mini-btn" data-goto="energy">Relatório Mensal →</button>
+              </div>
+
+              <div class="cc-alert-kpis tabular">
+                <div class="cc-ak-box">
+                  <div class="cc-ak-lbl">ATENÇÃO</div>
+                  <div class="cc-ak-val amber" id="ccAlOpen">0</div>
+                </div>
+                <div class="cc-ak-box">
+                  <div class="cc-ak-lbl">PROTEÇÕES</div>
+                  <div class="cc-ak-val white" id="ccAlProt">--</div>
+                </div>
+                <div class="cc-ak-box">
+                  <div class="cc-ak-lbl">ECONOMIA</div>
+                  <div class="cc-ak-val green" id="ccAlSave">--</div>
+                </div>
+              </div>
+
+              <div class="cc-event-list" id="ccEventList"></div>
+
+              <div class="cc-days30-wrap" data-goto="energy" title="Clique para ver Relatório Mensal & 14 dias">
+                <div class="cc-days30-head">
+                  <span>HISTÓRICO DIÁRIO • 30 DIAS (KWH)</span>
+                  <strong class="tabular" id="ccDays30Summary">-- kWh</strong>
+                </div>
+                <div class="cc-days30-bars" id="ccDays30Bars"></div>
+              </div>
             </div>
           </div>
 
-          <div class="card gauge-card">
-            <div class="gauge-wrap">
-              <svg class="gauge-svg" viewBox="0 0 140 120">
-                <path class="gauge-track" d="M 24 102 A 54 54 0 1 1 116 102" />
-                <path class="gauge-fill" id="gRamFill" d="M 24 102 A 54 54 0 1 1 116 102" />
-              </svg>
-              <div class="gauge-center">
-                <div class="gauge-val" id="gRamVal">--%</div>
-                <div class="gauge-tag" data-i18n="gauge_ram">Memória RAM</div>
-              </div>
-            </div>
-            <div class="gauge-footer">
-              <span id="gRamDetail">-- / -- GB</span>
-              <span id="gFanQuick">Fan: --</span>
-            </div>
-          </div>
         </div>
 
         <!-- Notebook Battery Health Card (auto-oculto em PCs desktop) -->
-        <div id="batteryCard" class="card battery-card hidden">
+        <div id="batteryCard" class="card battery-card hidden" style="margin-top:12px">
           <div class="card-header" style="margin-bottom:8px">
             <div>
               <div class="card-title">🔋 Bateria do Notebook &amp; Desgaste</div>
@@ -421,79 +764,34 @@
             <div class="sim-res-box"><span>Desgaste (Wear)</span><strong class="amber" id="batWear">--%</strong><small id="batHealthText">Saúde da bateria</small></div>
           </div>
         </div>
-
-        <!-- 2 Live Charts -->
-        <div class="charts-row">
-          <div class="card chart-card">
-            <div class="card-header">
-              <div>
-                <div class="card-title" data-i18n="chart_power_title">Potência em Tempo Real</div>
-                <div class="card-sub" data-i18n="chart_power_sub">Passe o mouse para ver valores exatos</div>
-              </div>
-              <div class="legend">
-                <span><i class="dot cyan"></i><span data-i18n="mini_wall">Tomada</span></span>
-                <span><i class="dot green"></i>GPU</span>
-                <span><i class="dot purple"></i>CPU</span>
-              </div>
-            </div>
-            <div class="canvas-box">
-              <canvas id="chartLivePower"></canvas>
-            </div>
-          </div>
-
-          <div class="card chart-card">
-            <div class="card-header">
-              <div>
-                <div class="card-title" data-i18n="chart_temp_title">Temperaturas em Tempo Real</div>
-                <div class="card-sub" data-i18n="chart_temp_sub">Evolução térmica de CPU e GPU (°C)</div>
-              </div>
-              <div class="legend">
-                <span><i class="dot amber"></i>CPU</span>
-                <span><i class="dot rose"></i>GPU</span>
-              </div>
-            </div>
-            <div class="canvas-box">
-              <canvas id="chartLiveTemps"></canvas>
-            </div>
-          </div>
-        </div>
-
-        <!-- Bottom Overview Split -->
-        <div class="bottom-row">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title" data-i18n="chart_7d_title">Consumo dos Últimos 7 Dias</div>
-                <div class="card-sub" data-i18n="chart_7d_sub">Energia diária acumulada em kWh e custo estimado</div>
-              </div>
-              <button class="btn btn-ghost btn-sm" data-goto="energy" data-i18n="btn_details">Ver detalhes →</button>
-            </div>
-            <div class="canvas-box sm">
-              <canvas id="chartOverviewBars"></canvas>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title" data-i18n="sensors_power_title">Sensores de Potência (W)</div>
-                <div class="card-sub" data-i18n="sensors_power_sub">Leitura direta por componente</div>
-              </div>
-            </div>
-            <div class="table-wrap compact">
-              <table class="data-table">
-                <thead>
-                  <tr><th>Comp.</th><th>Sensor</th><th class="num">Atual</th><th class="num">Máx</th></tr>
-                </thead>
-                <tbody id="tblOverviewPower"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
       </section>
 
       <!-- VIEW 2: ENERGY & COSTS -->
       <section class="view" id="view-energy">
+        <!-- Command Center Live Energy KPI Strip -->
+        <div class="kpi-grid">
+          <div class="kpi-card accent-cyan">
+            <div class="kpi-head"><span>AGORA (TOMADA)</span><span class="kpi-chip cyan" id="enKpiPsuChip">PSU --%</span></div>
+            <div class="kpi-value cyan" id="enKpiWatts">-- W</div>
+            <div class="kpi-sub" id="enKpiWattsSub">--/h • Base --W</div>
+          </div>
+          <div class="kpi-card accent-green">
+            <div class="kpi-head"><span>HOJE</span><span class="kpi-chip green" id="enKpiTodayHours">--h --m</span></div>
+            <div class="kpi-value green" id="enKpiToday">--</div>
+            <div class="kpi-sub" id="enKpiTodaySub">-- kWh • Pico --W</div>
+          </div>
+          <div class="kpi-card accent-purple">
+            <div class="kpi-head"><span id="enKpiMonthLabel">MÊS ATUAL</span><span class="kpi-chip purple" id="enKpiMonthDelta">1º mês</span></div>
+            <div class="kpi-value" id="enKpiMonth">--</div>
+            <div class="kpi-sub" id="enKpiMonthSub">-- kWh • Proj. --</div>
+          </div>
+          <div class="kpi-card accent-amber">
+            <div class="kpi-head"><span>PRÓXIMO RESET</span><span class="kpi-chip amber">DIA 1º</span></div>
+            <div class="kpi-value" id="enKpiResetDate">01/--</div>
+            <div class="kpi-sub" id="enKpiResetSub">Arquiva mês automaticamente</div>
+          </div>
+        </div>
+
         <!-- Session / Game Meter -->
         <div class="card session-card">
           <div class="card-header" style="margin-bottom:10px">
@@ -991,14 +1289,16 @@
         </div>
       </section>
 
-      <!-- VIEW 5B: FERRAMENTAS (Toolbox Estilo Driver Booster) -->
+      <!-- VIEW 5B: FERRAMENTAS (Central de Ferramentas & Blindagem — 3x2 Grid) -->
       <section class="view" id="view-tools">
         <div class="tools-grid">
           <div class="card tool-card">
-            <div class="tool-ico cyan">📌</div>
             <div class="tool-body">
               <div class="tool-head">
-                <strong>Mini Widget Flutuante (HUD + FPS)</strong>
+                <div class="tool-head-left">
+                  <div class="tool-ico cyan">📌</div>
+                  <strong>Mini Widget HUD + FPS</strong>
+                </div>
                 <span class="badge badge-muted" id="toolOverlayStatus">Desativado</span>
               </div>
               <p>Barra compacta sempre no topo com FPS seguro (ETW), Watts, CPU, GPU e RAM. Clique direito no widget para alternar <strong>Vertical</strong>, <strong>Auto-ocultar</strong> ou <strong>Transparência</strong>.</p>
@@ -1007,10 +1307,26 @@
           </div>
 
           <div class="card tool-card">
-            <div class="tool-ico green">🎮</div>
             <div class="tool-body">
               <div class="tool-head">
-                <strong>Medidor de Sessão / Jogo</strong>
+                <div class="tool-head-left">
+                  <div class="tool-ico green">🖱️</div>
+                  <strong>Blindagem USB &amp; Mouse</strong>
+                </div>
+                <span class="badge badge-ok" id="toolUsbStatus">Pronto</span>
+              </div>
+              <p>Desativa suspensão seletiva USB, desligamento automático dos Hubs/Receptores USB, PCIe ASPM e varredura agressiva de Wi-Fi 2,4 GHz para eliminar travamentos em jogos.</p>
+              <button type="button" class="btn btn-primary btn-sm" id="btnToolUsbShield">🛡️ Blindar USB &amp; Mouse Agora</button>
+            </div>
+          </div>
+
+          <div class="card tool-card">
+            <div class="tool-body">
+              <div class="tool-head">
+                <div class="tool-head-left">
+                  <div class="tool-ico green">🎮</div>
+                  <strong>Medidor de Sessão / Jogo</strong>
+                </div>
                 <span class="badge badge-muted" id="toolSessStatus">Parado</span>
               </div>
               <p>Calcule exatamente quanto uma partida, renderização ou turno de trabalho custou em Reais, kWh e pico térmico.</p>
@@ -1019,10 +1335,12 @@
           </div>
 
           <div class="card tool-card">
-            <div class="tool-ico amber">🧮</div>
             <div class="tool-body">
               <div class="tool-head">
-                <strong>Simulador de Conta de Luz</strong>
+                <div class="tool-head-left">
+                  <div class="tool-ico amber">🧮</div>
+                  <strong>Simulador de Conta de Luz</strong>
+                </div>
                 <span class="badge badge-ok" id="toolTariffBadge">-- /kWh</span>
               </div>
               <p>Simule quantos Reais seu PC gasta por dia, semana e mês ajustando horas de uso e potência média.</p>
@@ -1031,10 +1349,26 @@
           </div>
 
           <div class="card tool-card">
-            <div class="tool-ico purple">📊</div>
             <div class="tool-body">
               <div class="tool-head">
-                <strong>Exportar Histórico (CSV)</strong>
+                <div class="tool-head-left">
+                  <div class="tool-ico cyan">🔌</div>
+                  <strong>API JSON Local Blindada</strong>
+                </div>
+                <span class="badge badge-muted" id="toolApiStatus">Desativada</span>
+              </div>
+              <p>Endpoint 127.0.0.1 protegido contra DNS Rebinding/CORS aberto para integrar a telemetria ao vivo com <strong>Home Assistant</strong> ou <strong>Stream Deck</strong>.</p>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnToolToggleApi">Ativar / Desativar API</button>
+            </div>
+          </div>
+
+          <div class="card tool-card">
+            <div class="tool-body">
+              <div class="tool-head">
+                <div class="tool-head-left">
+                  <div class="tool-ico purple">📊</div>
+                  <strong>Exportar Histórico (CSV)</strong>
+                </div>
                 <span class="badge badge-muted">Excel / Planilhas</span>
               </div>
               <p>Exporte todos os registros diários de consumo em kWh, custo, média e pico de Watts para abrir no Excel.</p>
@@ -1045,38 +1379,16 @@
             </div>
           </div>
 
-          <div class="card tool-card">
-            <div class="tool-ico cyan">🔌</div>
+          <div class="card tool-card" style="grid-column:1 / -1">
             <div class="tool-body">
               <div class="tool-head">
-                <strong>API JSON Local</strong>
-                <span class="badge badge-muted" id="toolApiStatus">Desativada</span>
-              </div>
-              <p>Integre a telemetria ao vivo do VoltPulse (Watts, Temps, FPS) com <strong>Home Assistant</strong> ou <strong>Stream Deck</strong>.</p>
-              <button type="button" class="btn btn-ghost btn-sm" id="btnToolToggleApi">Ativar / Desativar API</button>
-            </div>
-          </div>
-
-          <div class="card tool-card">
-            <div class="tool-ico cyan">🖱️</div>
-            <div class="tool-body">
-              <div class="tool-head">
-                <strong>Blindagem USB &amp; Mouse Sem Fio (Anti-Quedas)</strong>
-                <span class="badge badge-ok" id="toolUsbStatus">Pronto</span>
-              </div>
-              <p>Desativa suspensão seletiva USB, desligamento automático dos Hubs/Receptores USB, PCIe ASPM e varredura agressiva de Wi-Fi 2,4 GHz para eliminar travamentos em jogos.</p>
-              <button type="button" class="btn btn-primary btn-sm" id="btnToolUsbShield">🛡️ Blindar USB &amp; Mouse Agora</button>
-            </div>
-          </div>
-
-          <div class="card tool-card">
-            <div class="tool-ico green">🩺</div>
-            <div class="tool-body">
-              <div class="tool-head">
-                <strong>Diagnóstico, PawnIO &amp; Atualizações</strong>
+                <div class="tool-head-left">
+                  <div class="tool-ico green">🩺</div>
+                  <strong>Diagnóstico, PawnIO, Novidades &amp; Atualizações (SHA-256)</strong>
+                </div>
                 <span class="badge badge-ok" id="toolPawnStatus">Verificando</span>
               </div>
-              <p>Confira privilégios de Administrador, driver assinado PawnIO e busque novas versões oficiais no GitHub.</p>
+              <p>Confira privilégios de Administrador, driver assinado PawnIO, reveja o resumo das novidades da versão e busque atualizações oficiais no GitHub com verificação obrigatória de checksum SHA-256.</p>
               <div class="btn-group">
                 <button type="button" class="btn btn-primary btn-sm" id="btnToolCheckUpd">🔄 Verificar Atualizações</button>
                 <button type="button" class="btn btn-ghost btn-sm" id="btnToolShowReleaseNotes">📋 Ver Novidades</button>
@@ -1189,8 +1501,8 @@
               <label class="form-field" style="grid-column:span 1">
                 <span>Tela inicial ao abrir</span>
                 <select id="setStartView" class="select-input full">
-                  <option value="scan">🔍 Verificar (Recomendado)</option>
-                  <option value="monitor">📊 Monitor (Dashboard)</option>
+                  <option value="monitor">🖥 Command Center / Monitor (Padrão)</option>
+                  <option value="scan">🔍 Central Verificar (1 Clique)</option>
                 </select>
               </label>
 
@@ -1316,7 +1628,7 @@
     <div class="modal-card release-modal-card">
       <div class="rn-header">
         <div class="rn-badge-row">
-          <span class="badge badge-ok" id="rnVersionBadge">v1.0.5</span>
+          <span class="badge badge-ok" id="rnVersionBadge">v1.0.6</span>
           <span class="rn-upgrade-tag hidden" id="rnUpgradeTag">Atualizado</span>
         </div>
         <button type="button" class="rn-close-btn" id="btnRnClose" title="Fechar">✕</button>

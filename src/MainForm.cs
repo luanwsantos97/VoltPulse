@@ -17,7 +17,7 @@ namespace PcPowerMonitor
 {
     public class MainForm : Form
     {
-        public const string AppVersion = "1.0.5";
+        public const string AppVersion = "1.0.6";
 
         private HardwareMonitorService _monitor;
         private bool _monitorInitializing;
@@ -277,8 +277,8 @@ namespace PcPowerMonitor
             _baseAppIcon = LoadAppIcon();
 
             var wa = Screen.PrimaryScreen.WorkingArea;
-            int initW = Math.Max(960, Math.Min(1240, wa.Width - 40));
-            int initH = Math.Max(640, Math.Min(780, wa.Height - 40));
+            int initW = Math.Max(1040, Math.Min(1380, wa.Width - 40));
+            int initH = Math.Max(660, Math.Min(820, wa.Height - 40));
 
             Text = "VoltPulse — PC Power, Voltage & Thermal Monitor";
             FormBorderStyle = FormBorderStyle.Sizable;
@@ -327,12 +327,17 @@ namespace PcPowerMonitor
                 if (WindowState == FormWindowState.Minimized)
                 {
                     _wasMinimized = true;
-                    // Nao redimensiona o WebView2 para 154x22 ao minimizar: evita re-layout e "pulo/scroll" ao restaurar!
+                    // Suspende WebView2 e ativa EcoQoS tambem ao minimizar para a barra de tarefas (0% GPU/CPU)
+                    EnterBackgroundEcoMode();
                     return;
                 }
-                if (WindowState == FormWindowState.Normal)
+                if (WindowState == FormWindowState.Normal || WindowState == FormWindowState.Maximized)
                 {
-                    _wasMinimized = false;
+                    if (_wasMinimized)
+                    {
+                        _wasMinimized = false;
+                        LeaveBackgroundEcoMode();
+                    }
                 }
                 LayoutWebView();
                 PushWindowState();
