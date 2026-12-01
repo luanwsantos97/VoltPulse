@@ -365,7 +365,7 @@
       el.style.cursor = "pointer";
       el.title = "Ver novidades desta versão";
       el.addEventListener("click", () => {
-        const ver = (state.payload && state.payload.AppVersion) || "1.0.9";
+        const ver = (state.payload && state.payload.AppVersion) || "1.0.10";
         openReleaseNotesModal(ver, "", false);
       });
     }
@@ -373,6 +373,22 @@
 
   // ==================== NOVIDADES DA VERSÃO (EXIBIDO APÓS ATUALIZAR) ====================
   const RELEASE_NOTES_CATALOG = {
+    "1.0.10": {
+      titlePt: "⚡ Novidades do VoltPulse v1.0.10 — Ajuste Fino Anti-Stutter & MPO",
+      titleEn: "⚡ What's New in VoltPulse v1.0.10 — Anti-Stutter & MPO Fine-Tuning",
+      subPt: "Auto-correção do limite de 99% em perfis customizados, proteção MPO em vídeos tela cheia e otimização de CPU/GDI em segundo plano.",
+      subEn: "Auto-healing for legacy 99% custom CPU caps, fullscreen video MPO protection, and background CPU/GDI dirty-checking.",
+      itemsPt: [
+        "🔓 <strong>Auto-Correção do Trava-Turbo (99% → 100%):</strong> perfis personalizados antigos salvos com <code>CPU 99%</code> + Turbo ativo são migrados automaticamente para <code>100%</code>, destravando o Turbo Boost em CPUs Intel (que ficavam presas em ~2,3 GHz no YouTube).",
+        "🎬 <strong>Proteção Hardware MPO em Vídeo Tela Cheia:</strong> ao colocar um vídeo (YouTube/Netflix) em tela cheia fora de jogos, o Mini Widget flutuante oculta-se temporariamente para manter a aceleração MPO da GPU (AMD/NVIDIA) 100% ativa, reaparecendo ao sair da tela cheia.",
+        "🍃 <strong>Menos 70% de CPU & Zero Redesenho Ocioso:</strong> pula varredura de processos quando a janela perde foco e só redesenha o ícone da bandeja e o Mini Widget quando os números realmente mudam."
+      ],
+      itemsEn: [
+        "🔓 <strong>Auto-Heal Legacy 99% CPU Cap:</strong> saved custom profiles with <code>99%</code> CPU + Turbo enabled automatically upgrade to <code>100%</code> so Intel CPUs aren't stuck at base clock (~2.3 GHz) during YouTube playback.",
+        "🎬 <strong>Fullscreen Video MPO Shield:</strong> temporarily hides the always-on-top Mini Widget during non-game fullscreen videos so Windows Hardware MPO stays active on AMD/NVIDIA GPUs.",
+        "🍃 <strong>70% Lower Background Overhead:</strong> skips full process enumeration when unfocused and skips redundant tray icon & layered overlay redraws when metrics haven't changed."
+      ]
+    },
     "1.0.9": {
       titlePt: "🎬 Novidades do VoltPulse v1.0.9 — Zero Quedas de FPS em Vídeos & YouTube",
       titleEn: "🎬 What's New in VoltPulse v1.0.9 — Zero Video & YouTube Frame Drops",
@@ -492,7 +508,7 @@
     const modal = $("releaseNotesModal");
     if (!modal) return;
     const isEn = state.lang === "en-US";
-    const cleanVer = String(version || "1.0.9").replace(/^v/i, "");
+    const cleanVer = String(version || "1.0.10").replace(/^v/i, "");
     const entry = RELEASE_NOTES_CATALOG[cleanVer] || {
       titlePt: `🎉 Novidades do VoltPulse v${cleanVer}`,
       titleEn: `🎉 What's New in VoltPulse v${cleanVer}`,
@@ -3352,7 +3368,7 @@
 
       const demo = {
         Type: "telemetry",
-        AppVersion: "1.0.9",
+        AppVersion: "1.0.10",
         AppMemoryMb: 46.8,
         DataDirectory: "C:\\Users\\Demo\\AppData\\Local\\PcPowerMonitor",
         Settings: {

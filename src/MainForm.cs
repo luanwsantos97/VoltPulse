@@ -17,7 +17,7 @@ namespace PcPowerMonitor
 {
     public class MainForm : Form
     {
-        public const string AppVersion = "1.0.9";
+        public const string AppVersion = "1.0.10";
 
         private HardwareMonitorService _monitor;
         private bool _monitorInitializing;
@@ -30,6 +30,8 @@ namespace PcPowerMonitor
         private bool _inBackgroundEcoMode;
         private bool _windowFocused = true;
         private int _unfocusedTickSkip;
+        private bool _overlayPausedForFullscreenVideo;
+        private string _lastTrayKey;
 
         // Eco Engine Pro Automations (Idle AFK + Thermal Guard)
         private bool _idleEcoActive;
@@ -163,20 +165,26 @@ namespace PcPowerMonitor
             int GetPeakValue(out float pfPeak);
         }
 
-        private static bool IsMediaOrAudioActive()
+        private static bool IsFullscreenNonGameState()
         {
-            // 1. Verifica estado de apresentacao / video em tela cheia do Windows
             try
             {
                 int quns;
                 if (SHQueryUserNotificationState(out quns) == 0)
                 {
-                    // 2 = QUNS_BUSY (fullscreen), 3 = QUNS_RUNNING_D3D_FULL_SCREEN, 4 = QUNS_PRESENTATION_MODE
-                    if (quns == 2 || quns == 3 || quns == 4)
-                        return true;
+                    // 2 = QUNS_BUSY (fullscreen video/app), 3 = QUNS_RUNNING_D3D_FULL_SCREEN, 4 = QUNS_PRESENTATION_MODE
+                    return quns == 2 || quns == 3 || quns == 4;
                 }
             }
             catch { }
+            return false;
+        }
+
+        private static bool IsMediaOrAudioActive()
+        {
+            // 1. Verifica estado de apresentacao / video em tela cheia do Windows
+            if (IsFullscreenNonGameState())
+                return true;
 
             // 2. Verifica pico de audio real no dispositivo padrao de saida (YouTube, Netflix, Spotify, VLC, Discord...)
             IMMDeviceEnumerator enumerator = null;
@@ -1338,7 +1346,9 @@ namespace PcPowerMonitor
             double elapsed = (nowUtc - _lastTickUtc).TotalSeconds;
             _lastTickUtc = nowUtc;
 
-            var snap = _monitor.Capture(_settings, _paused, bgUltraLow, _lastGameMode.Active && !uiVisible);
+            // Quando a janela esta sem foco (atras do navegador/YouTube) ou oculta, pula leitura pesada de 200 processos!
+            bool skipProcessScan = bgUltraLow || !_windowFocused;
+            var snap = _monitor.Capture(_settings, _paused, skipProcessScan, _lastGameMode.Active && !uiVisible);
             _lastSnapshot = snap;
 
             // Modo Jogo Automatico + Auto Eco + Idle AFK + Thermal Guard
@@ -1367,6 +1377,28 @@ namespace PcPowerMonitor
             }
 
             var summary = _storage.GetSummary(_settings.TariffPerKwh);
+
+            // Protecao MPO (Multi-Plane Overlay): em video tela cheia (ex: YouTube Fullscreen fora de jogos),
+            // oculta temporariamente o Mini Widget TopMost para nao desativar aceleracao MPO da GPU (AMD/NVIDIA) e evitar drops de FPS!
+            if (_overlayForm != null && !_overlayForm.IsDisposed && _settings.ShowOverlay && !_lastGameMode.Active)
+            {
+                bool fsVideo = IsFullscreenNonGameState();
+                if (fsVideo && _overlayForm.Visible)
+                {
+                    _overlayPausedForFullscreenVideo = true;
+                    _overlayForm.Hide();
+                }
+                else if (!fsVideo && _overlayPausedForFullscreenVideo)
+                {
+                    _overlayPausedForFullscreenVideo = false;
+                    _overlayForm.Show();
+                }
+            }
+            else if (_overlayPausedForFullscreenVideo && _lastGameMode.Active && _settings.ShowOverlay && _overlayForm != null && !_overlayForm.IsDisposed)
+            {
+                _overlayPausedForFullscreenVideo = false;
+                if (!_overlayForm.Visible) _overlayForm.Show();
+            }
 
             // Atualiza Overlay se visivel (click-through automatico durante jogos para nunca interceptar mouse)
             if (_overlayForm != null && !_overlayForm.IsDisposed && _overlayForm.Visible)
@@ -1500,15 +1532,22 @@ namespace PcPowerMonitor
         {
             if (string.Equals(_settings.TuningProfile, "custom", StringComparison.OrdinalIgnoreCase))
             {
+                // Auto-correcao: 99% com Turbo Boost habilitado (>0) trava CPUs Intel no clock base (~2.3 GHz) causando drops em videos 60fps!
+                if (_settings.CustomCpuMaxPercent == 99 && _settings.CustomCpuBoostMode > 0)
+                {
+                    _settings.CustomCpuMaxPercent = 100;
+                    try { _storage.SaveSettings(_settings); } catch { }
+                }
+
                 _tuner.ApplyCustom(
                     "custom",
-                    _settings.CustomCpuMaxPercent > 0 ? _settings.CustomCpuMaxPercent : 99,
+                    _settings.CustomCpuMaxPercent > 0 ? _settings.CustomCpuMaxPercent : 100,
                     5,
                     _settings.CustomCpuBoostMode,
                     _settings.CustomCpuEpp,
                     _settings.CustomPassiveCooling,
                     _settings.CustomPcieAspmEco,
-                    _settings.CustomGpuPowerPercent > 0 ? _settings.CustomGpuPowerPercent : 85,
+                    _settings.CustomGpuPowerPercent > 0 ? _settings.CustomGpuPowerPercent : 90,
                     _settings.AutoEcoOutsideGames,
                     reason);
             }
@@ -1621,6 +1660,11 @@ namespace PcPowerMonitor
                 text = w >= 1000 ? "1k" : w.ToString();
                 fg = w >= 350 ? Color.FromArgb(251, 191, 36) : Color.FromArgb(56, 189, 248);
             }
+
+            string trayKey = text + "|" + fg.ToArgb();
+            if (string.Equals(_lastTrayKey, trayKey, StringComparison.Ordinal))
+                return;
+            _lastTrayKey = trayKey;
 
             try
             {

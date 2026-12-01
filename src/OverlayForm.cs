@@ -45,6 +45,7 @@ namespace PcPowerMonitor
         private bool _isHovered;
         private bool _menuOpen;
         private bool _gameClickThrough;
+        private string _lastRenderSig;
         private readonly Timer _hideDelayTimer;
 
         private ToolStripMenuItem _verticalMenuItem;
@@ -395,8 +396,17 @@ namespace PcPowerMonitor
 
             if (hadFps != HasFps)
             {
+                _lastRenderSig = null;
                 ApplyResizeAndAnchor();
             }
+
+            string sig = string.Format("{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}",
+                _isLight ? 1 : 0, _wattsNum, _cpuVal, _gpuVal, _ramVal,
+                _fpsVal.HasValue ? _fpsVal.Value.ToString() : "",
+                _cpuDot.ToArgb(), _gpuDot.ToArgb());
+            if (string.Equals(_lastRenderSig, sig, StringComparison.Ordinal))
+                return;
+            _lastRenderSig = sig;
             RenderLayered();
         }
 
