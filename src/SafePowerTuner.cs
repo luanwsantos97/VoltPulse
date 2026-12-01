@@ -293,13 +293,14 @@ namespace PcPowerMonitor
             switch (p)
             {
                 case "eco":
-                    // Eco Inteligente: CPU 99% (min 5%) + Boost Eficiente + EPP 65 (Speed Shift/CPPC) + GPU 85% (-15%)
-                    return ApplyCustom("eco", 99, 5, 3, 65, false, false, 85, autoEcoOutsideGames, reason);
+                    // Eco Inteligente (Video-Safe): CPU 100% (preserva Turbo Eficiente!) + Boost Eficiente + EPP 55 + GPU 90% (-10%)
+                    // Evita 99% que trava CPUs Intel no clock base e causava drops de FPS em videos 60fps/AV1/VP9 no YouTube!
+                    return ApplyCustom("eco", 100, 5, 3, 55, false, false, 90, autoEcoOutsideGames, reason);
 
                 case "ultra_eco":
-                    // Ultra Silencioso: CPU 85% (min 5%) + Boost Off + EPP 90 + Resfriamento Passivo + GPU 75% (-25%)
-                    // PCIe ASPM mantido desligado por padrao para evitar engasgos/quedas em mouses e perifericos sem fio USB
-                    return ApplyCustom("ultra_eco", 85, 5, 0, 90, true, false, 75, autoEcoOutsideGames, reason);
+                    // Ultra Silencioso (Video-Safe): CPU 95% + Boost Eficiente + EPP 75 + Resfriamento Ativo + GPU 85% (-15%)
+                    // Sem Passive Cooling nem Boost Off agressivo para nunca derrubar FPS de videos ou engasgar o desktop
+                    return ApplyCustom("ultra_eco", 95, 5, 3, 75, false, false, 85, autoEcoOutsideGames, reason);
 
                 default:
                     // Padrao de Fabrica (Stock): CPU 100% (min 5%) + Boost Agressivo + EPP 0 + Ativo + PCIe Off + GPU 100%

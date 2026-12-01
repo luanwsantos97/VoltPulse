@@ -47,14 +47,25 @@
     ccSeries: { cpu: [], ram: [], gpu: [], wall: [], down: [], up: [], peakNetKbps: 0 },
     maxPoints: 60,
     hoverCharts: {},
-    releaseNotesChecked: false
+    releaseNotesChecked: false,
+    windowFocused: true
   };
 
-  // Auto-pausa 100% das animações CSS quando a janela fica oculta ou minimizada (0% GPU/CPU em segundo plano!)
+  // Auto-pausa 100% das animações CSS e libera camadas de GPU quando a janela perde foco (ex.: atrás do YouTube), fica oculta ou minimizada (0% GPU/DWM!)
   function syncAnimPause() {
-    document.body.classList.toggle("anim-paused", document.hidden || state.view !== "overview");
+    const pause = document.hidden || !state.windowFocused || (state.view !== "overview" && state.view !== "scan");
+    document.body.classList.toggle("anim-paused", pause);
   }
   document.addEventListener("visibilitychange", syncAnimPause);
+  window.addEventListener("blur", () => {
+    state.windowFocused = false;
+    syncAnimPause();
+  });
+  window.addEventListener("focus", () => {
+    state.windowFocused = true;
+    syncAnimPause();
+    requestAnimationFrame(() => redrawAllCharts());
+  });
 
   const I18N = window.VOLTPULSE_I18N || {};
   const LANGUAGES = window.VOLTPULSE_LANGUAGES || [{ code: "en-US", short: "EN", label: "English (US)" }];
@@ -354,7 +365,7 @@
       el.style.cursor = "pointer";
       el.title = "Ver novidades desta versão";
       el.addEventListener("click", () => {
-        const ver = (state.payload && state.payload.AppVersion) || "1.0.8";
+        const ver = (state.payload && state.payload.AppVersion) || "1.0.9";
         openReleaseNotesModal(ver, "", false);
       });
     }
@@ -362,6 +373,22 @@
 
   // ==================== NOVIDADES DA VERSÃO (EXIBIDO APÓS ATUALIZAR) ====================
   const RELEASE_NOTES_CATALOG = {
+    "1.0.9": {
+      titlePt: "🎬 Novidades do VoltPulse v1.0.9 — Zero Quedas de FPS em Vídeos & YouTube",
+      titleEn: "🎬 What's New in VoltPulse v1.0.9 — Zero Video & YouTube Frame Drops",
+      subPt: "Corrigidas as 3 causas de engasgos/drops de FPS ao assistir vídeos com o VoltPulse aberto.",
+      subEn: "Fixed all 3 root causes of video stuttering and frame drops while watching YouTube with VoltPulse open.",
+      itemsPt: [
+        "⚡ <strong>Perfis Eco & Ultra Silencioso Rebalanceados (Video-Safe):</strong> <em>Eco Inteligente</em> agora mantém <strong>CPU 100% + Turbo Eficiente (EPP 55) + GPU 90%</strong> (removendo o limite de 99% que desativava o Turbo Boost em CPUs Intel e causava lag em AV1/VP9 60fps); <em>Ultra Silencioso</em> ajustado para <strong>CPU 95% + EPP 75 + Resfriamento Ativo + GPU 85%</strong>.",
+        "🎧 <strong>Modo Idle (AFK) Inteligente com Detecção de Áudio/Vídeo:</strong> agora detecta áudio ativo no Windows (Core Audio) e vídeos em tela cheia — nunca mais derruba o PC para Ultra Silencioso no meio de um vídeo no YouTube ou filme!",
+        "🍃 <strong>0% Disputa de GPU com VoltPulse Aberto sem Foco:</strong> assim que você clica no navegador/YouTube deixando o VoltPulse aberto atrás, 100% das animações CSS, camadas <code>will-change</code> e redesenhos de canvas pausam automaticamente."
+      ],
+      itemsEn: [
+        "⚡ <strong>Video-Safe Eco & Ultra Silent Profiles:</strong> <em>Smart Eco</em> now keeps <strong>CPU 100% + Efficient Turbo (EPP 55) + GPU 90%</strong> (removing the 99% cap that disabled Intel Turbo Boost and caused 60fps AV1/VP9 stutter); <em>Ultra Silent</em> tuned to <strong>CPU 95% + EPP 75 + Active Cooling + GPU 85%</strong>.",
+        "🎧 <strong>Media-Aware AFK Idle Guard:</strong> detects active Windows Core Audio output and fullscreen media so AFK mode never throttles your PC while watching YouTube or movies.",
+        "🍃 <strong>Zero Background GPU Contention When Unfocused:</strong> switching to your browser immediately pauses all VoltPulse CSS animations, releases GPU compositor layers, and throttles background UI redraws."
+      ]
+    },
     "1.0.8": {
       titlePt: "📐 Novidades do VoltPulse v1.0.8 — Escala Fluida em Tela Cheia",
       titleEn: "📐 What's New in VoltPulse v1.0.8 — Full-Screen Fluid Scaling",
@@ -465,7 +492,7 @@
     const modal = $("releaseNotesModal");
     if (!modal) return;
     const isEn = state.lang === "en-US";
-    const cleanVer = String(version || "1.0.8").replace(/^v/i, "");
+    const cleanVer = String(version || "1.0.9").replace(/^v/i, "");
     const entry = RELEASE_NOTES_CATALOG[cleanVer] || {
       titlePt: `🎉 Novidades do VoltPulse v${cleanVer}`,
       titleEn: `🎉 What's New in VoltPulse v${cleanVer}`,
@@ -3219,7 +3246,7 @@
   }
 
   function redrawAllCharts() {
-    if (document.hidden) return;
+    if (document.hidden || !state.windowFocused) return;
     const col = themeColors();
     if (state.view === "overview") {
       const cs = state.ccSeries;
@@ -3283,6 +3310,10 @@
             ? '<rect x="1.5" y="3" width="7.5" height="7.5" fill="none" stroke="currentColor" stroke-width="1.3"/><polyline points="3.5,3 3.5,1.5 10.5,1.5 10.5,8.5 9,8.5" fill="none" stroke="currentColor" stroke-width="1.3"/>'
             : '<rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.3"/>';
         }
+      } else if (event.data.Type === "windowFocus") {
+        state.windowFocused = !!event.data.Focused;
+        syncAnimPause();
+        if (state.windowFocused) requestAnimationFrame(() => redrawAllCharts());
       } else if (event.data.Type === "telemetry") {
         render(event.data);
       }
@@ -3321,7 +3352,7 @@
 
       const demo = {
         Type: "telemetry",
-        AppVersion: "1.0.8",
+        AppVersion: "1.0.9",
         AppMemoryMb: 46.8,
         DataDirectory: "C:\\Users\\Demo\\AppData\\Local\\PcPowerMonitor",
         Settings: {

@@ -645,10 +645,11 @@ html, body {
   display: flex;
 }
 
-/* Auto-pause EVERY CSS animation when view is inactive or app is paused/minimized (0% GPU/CPU!) */
+/* Auto-pause EVERY CSS animation & release GPU layers when view is inactive, unfocused, or minimized (0% GPU/CPU!) */
 .view:not(.active) *,
 body.anim-paused * {
   animation-play-state: paused !important;
+  will-change: auto !important;
 }
 
 /* CARDS — UNIFIED COMMAND CENTER PANEL SYSTEM */

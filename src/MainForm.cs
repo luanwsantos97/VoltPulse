@@ -17,7 +17,7 @@ namespace PcPowerMonitor
 {
     public class MainForm : Form
     {
-        public const string AppVersion = "1.0.8";
+        public const string AppVersion = "1.0.9";
 
         private HardwareMonitorService _monitor;
         private bool _monitorInitializing;
@@ -28,6 +28,8 @@ namespace PcPowerMonitor
         private readonly SafePowerTuner _tuner = new SafePowerTuner();
         private readonly LocalApiServer _localApi = new LocalApiServer();
         private bool _inBackgroundEcoMode;
+        private bool _windowFocused = true;
+        private int _unfocusedTickSkip;
 
         // Eco Engine Pro Automations (Idle AFK + Thermal Guard)
         private bool _idleEcoActive;
@@ -132,6 +134,78 @@ namespace PcPowerMonitor
             }
             catch { }
             return 0.0;
+        }
+
+        // Deteccao nativa de midia/audio ativo (YouTube, filmes, Twitch, Spotify) para NUNCA ativar AFK Ultra Eco durante videos!
+        [DllImport("shell32.dll")]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        private static extern int SHQueryUserNotificationState(out int pquns);
+
+        [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")]
+        private class MMDeviceEnumeratorComObject { }
+
+        [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        private interface IMMDeviceEnumerator
+        {
+            int EnumAudioEndpoints(int dataFlow, int dwStateMask, out IntPtr ppDevices);
+            int GetDefaultAudioEndpoint(int dataFlow, int role, out IMMDevice ppDevice);
+        }
+
+        [ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        private interface IMMDevice
+        {
+            int Activate(ref Guid iid, int dwClsCtx, IntPtr pActivationParams, [MarshalAs(UnmanagedType.IUnknown)] out object ppInterface);
+        }
+
+        [ComImport, Guid("C02216F6-8C67-4B5B-9D00-D008E73E0064"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        private interface IAudioMeterInformation
+        {
+            int GetPeakValue(out float pfPeak);
+        }
+
+        private static bool IsMediaOrAudioActive()
+        {
+            // 1. Verifica estado de apresentacao / video em tela cheia do Windows
+            try
+            {
+                int quns;
+                if (SHQueryUserNotificationState(out quns) == 0)
+                {
+                    // 2 = QUNS_BUSY (fullscreen), 3 = QUNS_RUNNING_D3D_FULL_SCREEN, 4 = QUNS_PRESENTATION_MODE
+                    if (quns == 2 || quns == 3 || quns == 4)
+                        return true;
+                }
+            }
+            catch { }
+
+            // 2. Verifica pico de audio real no dispositivo padrao de saida (YouTube, Netflix, Spotify, VLC, Discord...)
+            IMMDeviceEnumerator enumerator = null;
+            IMMDevice device = null;
+            object meterObj = null;
+            try
+            {
+                enumerator = (IMMDeviceEnumerator)new MMDeviceEnumeratorComObject();
+                // eRender = 0, eMultimedia = 1
+                if (enumerator.GetDefaultAudioEndpoint(0, 1, out device) == 0 && device != null)
+                {
+                    Guid iidMeter = new Guid("C02216F6-8C67-4B5B-9D00-D008E73E0064");
+                    if (device.Activate(ref iidMeter, 23, IntPtr.Zero, out meterObj) == 0 && meterObj is IAudioMeterInformation)
+                    {
+                        float peak;
+                        if (((IAudioMeterInformation)meterObj).GetPeakValue(out peak) == 0 && peak > 0.0005f)
+                            return true;
+                    }
+                }
+            }
+            catch { }
+            finally
+            {
+                try { if (meterObj != null) Marshal.ReleaseComObject(meterObj); } catch { }
+                try { if (device != null) Marshal.ReleaseComObject(device); } catch { }
+                try { if (enumerator != null) Marshal.ReleaseComObject(enumerator); } catch { }
+            }
+
+            return false;
         }
 
         [DllImport("kernel32.dll", SetLastError = true)]
@@ -343,6 +417,24 @@ namespace PcPowerMonitor
                 PushWindowState();
             };
 
+            Activated += (s, e) =>
+            {
+                _windowFocused = true;
+                _unfocusedTickSkip = 0;
+                if (!_inBackgroundEcoMode) SetEcoQos(false);
+                PushWindowFocus(true);
+                PollAndPush(true);
+            };
+
+            Deactivate += (s, e) =>
+            {
+                _windowFocused = false;
+                PushWindowFocus(false);
+                // Quando o usuario muda para o navegador/YouTube deixando o VoltPulse aberto atras,
+                // ativa EcoQoS e pausa animacoes/GPU do WebView2 para ZERO disputa de FPS em videos!
+                if (_settings.UltraLowBackgroundMode) SetEcoQos(true);
+            };
+
             Shown += (s, e) =>
             {
                 InitializeWebViewAsync();
@@ -541,6 +633,21 @@ namespace PcPowerMonitor
                 {
                     { "Type", "windowState" },
                     { "IsMaximized", isMax }
+                };
+                _webView.CoreWebView2.PostWebMessageAsJson(_json.Serialize(obj));
+            }
+            catch { }
+        }
+
+        private void PushWindowFocus(bool focused)
+        {
+            if (!_webReady || _webView == null || _webView.CoreWebView2 == null) return;
+            try
+            {
+                var obj = new Dictionary<string, object>
+                {
+                    { "Type", "windowFocus" },
+                    { "Focused", focused }
                 };
                 _webView.CoreWebView2.PostWebMessageAsJson(_json.Serialize(obj));
             }
@@ -1312,13 +1419,19 @@ namespace PcPowerMonitor
 
             if (uiVisible && _webReady && _webView != null && _webView.CoreWebView2 != null)
             {
-                try
+                // Se a janela esta aberta porem SEM foco (ex.: atras do Chrome/YouTube), atualiza a cada 3 ciclos (~6s)
+                // para eliminar disputa de GPU/DWM com reproducao de video em hardware!
+                bool skipUnfocused = !forcePush && !_windowFocused && (++_unfocusedTickSkip % 3 != 0);
+                if (!skipUnfocused)
                 {
-                    string uiJson = _json.Serialize(payload);
-                    if (!string.IsNullOrEmpty(uiJson))
-                        _webView.CoreWebView2.PostWebMessageAsJson(uiJson);
+                    try
+                    {
+                        string uiJson = _json.Serialize(payload);
+                        if (!string.IsNullOrEmpty(uiJson))
+                            _webView.CoreWebView2.PostWebMessageAsJson(uiJson);
+                    }
+                    catch { }
                 }
-                catch { }
             }
 
             // API local sanitizada: nunca expoe caminho de pasta local/usuario do Windows
@@ -1446,19 +1559,24 @@ namespace PcPowerMonitor
             }
 
             // 2. Modo Idle Automatico (AFK) — entra em Ultra Silencioso apos X min sem mexer no mouse/teclado
+            // PROTECAO DE MIDIA: NUNCA dispara se houver audio tocando (YouTube/Netflix/Spotify), video em tela cheia ou carga de CPU/GPU ativa!
             if (_settings.AutoIdleEco && !_lastGameMode.Active && !_thermalGuardActive)
             {
                 double idleSec = GetSystemIdleSeconds();
                 double thresholdSec = Math.Max(120, _settings.AutoIdleMinutes * 60);
+                bool mediaOrLoadActive =
+                    (snap.GpuLoadPercent.HasValue && snap.GpuLoadPercent.Value >= 18.0) ||
+                    (snap.CpuLoadPercent.HasValue && snap.CpuLoadPercent.Value >= 25.0) ||
+                    IsMediaOrAudioActive();
 
-                if (!_idleEcoActive && idleSec >= thresholdSec)
+                if (!_idleEcoActive && idleSec >= thresholdSec && !mediaOrLoadActive)
                 {
                     _idleEcoActive = true;
                     _profileBeforeAuto = _tuner.GetStatus().ActiveProfile;
                     _tuner.SetAutomationFlags(true, _thermalGuardActive, "idle_afk");
                     _tuner.ApplyProfile("ultra_eco", _settings.AutoEcoOutsideGames, "idle_afk");
                 }
-                else if (_idleEcoActive && idleSec < 8.0)
+                else if (_idleEcoActive && (idleSec < 8.0 || mediaOrLoadActive))
                 {
                     _idleEcoActive = false;
                     _tuner.SetAutomationFlags(false, _thermalGuardActive, "manual");
