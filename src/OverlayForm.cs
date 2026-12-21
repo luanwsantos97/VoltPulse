@@ -25,6 +25,8 @@ namespace PcPowerMonitor
         private readonly Action _onHideOverlay;
         private readonly Action<int, int> _onMoved;
         private readonly Action<bool, bool, bool, double> _onPrefsChanged;
+        private readonly Action<bool> _onLockInGamesChanged;
+        private readonly Action<bool> _onDragStateChanged;
 
         private string _wattsNum = "--";
         private string _cpuVal = "--°";
@@ -45,12 +47,18 @@ namespace PcPowerMonitor
         private bool _isHovered;
         private bool _menuOpen;
         private bool _gameClickThrough;
+        private bool _moveMode;
+        private bool _lockInGames = true;
+        private bool _dragging;
+        private Point _dragCursorStart;
+        private Point _dragFormStart;
         private string _lastRenderSig;
         private readonly Timer _hideDelayTimer;
 
         private ToolStripMenuItem _verticalMenuItem;
         private ToolStripMenuItem _microMenuItem;
         private ToolStripMenuItem _autoHideMenuItem;
+        private ToolStripMenuItem _lockInGamesMenuItem;
 
         // Dimensoes das pilulas/cartoes + margem transparente para sombra suave
         private const int ShadowPad = 7;
@@ -79,6 +87,15 @@ namespace PcPowerMonitor
         [DllImport("user32.dll", SetLastError = true)]
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         private static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
+
+        private static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
+        private const uint SWP_NOSIZE = 0x0001;
+        private const uint SWP_NOMOVE = 0x0002;
+        private const uint SWP_NOACTIVATE = 0x0010;
 
         [DllImport("user32.dll", ExactSpelling = true, SetLastError = true)]
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
@@ -158,18 +175,23 @@ namespace PcPowerMonitor
             Action onOpenMain,
             Action onHideOverlay,
             Action<int, int> onMoved,
-            Action<bool, bool, bool, double> onPrefsChanged)
+            Action<bool, bool, bool, double> onPrefsChanged,
+            Action<bool> onLockInGamesChanged = null,
+            Action<bool> onDragStateChanged = null)
         {
             _onOpenMain = onOpenMain;
             _onHideOverlay = onHideOverlay;
             _onMoved = onMoved;
             _onPrefsChanged = onPrefsChanged;
+            _onLockInGamesChanged = onLockInGamesChanged;
+            _onDragStateChanged = onDragStateChanged;
 
             if (settings != null)
             {
                 _verticalMode = settings.OverlayVertical;
                 _microMode = settings.OverlayMicroMode;
                 _autoHide = settings.OverlayAutoHide;
+                _lockInGames = settings.OverlayLockInGames;
                 _baseOpacity = (settings.OverlayOpacity >= 0.45 && settings.OverlayOpacity <= 1.0)
                     ? settings.OverlayOpacity : 0.84;
                 _isLight = settings.Theme == "light";
@@ -186,12 +208,12 @@ namespace PcPowerMonitor
             int savedX = settings != null ? settings.OverlayX : -1;
             int savedY = settings != null ? settings.OverlayY : -1;
 
-            if (savedX >= 0 && savedY >= 0 && IsPointVisibleOnAnyScreen(savedX, savedY))
+            if (savedX > -20000 && savedY > -20000 && IsPointVisibleOnAnyScreen(savedX, savedY))
             {
                 var scr = Screen.FromPoint(new Point(savedX + 20, savedY + 10));
-                var wa = scr.WorkingArea;
-                int cx = Math.Max(wa.Left, Math.Min(savedX, wa.Right - Width));
-                int cy = Math.Max(wa.Top, Math.Min(savedY, wa.Bottom - Height));
+                var bounds = scr.Bounds;
+                int cx = Math.Max(bounds.Left - ShadowPad, Math.Min(savedX, bounds.Right - Width + ShadowPad));
+                int cy = Math.Max(bounds.Top - ShadowPad, Math.Min(savedY, bounds.Bottom - Height + ShadowPad));
                 Location = new Point(cx, cy);
             }
             else
@@ -221,9 +243,11 @@ namespace PcPowerMonitor
             _verticalMenuItem = new ToolStripMenuItem("Layout Vertical", null, (s, e) => ToggleVerticalMode()) { Checked = _verticalMode };
             _microMenuItem = new ToolStripMenuItem("Modo Micro (ocultar RAM)", null, (s, e) => ToggleMicroMode()) { Checked = _microMode };
             _autoHideMenuItem = new ToolStripMenuItem("Auto-ocultar (revelar ao passar o mouse)", null, (s, e) => ToggleAutoHide()) { Checked = _autoHide };
+            _lockInGamesMenuItem = new ToolStripMenuItem("Travar cliques em jogos (Ctrl+Shift+M para mover)", null, (s, e) => ToggleLockInGames()) { Checked = _lockInGames };
             menu.Items.Add(_verticalMenuItem);
             menu.Items.Add(_microMenuItem);
             menu.Items.Add(_autoHideMenuItem);
+            menu.Items.Add(_lockInGamesMenuItem);
 
             var opacityMenu = new ToolStripMenuItem("Transparência");
             opacityMenu.DropDownItems.Add("Ultra discreto (68%)", null, (s, e) => SetBaseOpacity(0.68));
@@ -265,14 +289,54 @@ namespace PcPowerMonitor
             {
                 if (e.Button == MouseButtons.Left)
                 {
-                    if (e.Clicks == 2)
+                    if (e.Clicks == 2 && !_moveMode)
                     {
                         if (_onOpenMain != null) _onOpenMain();
                         return;
                     }
-                    ReleaseCapture();
-                    SendMessage(Handle, WM_NCLBUTTONDOWN, (IntPtr)HTCAPTION, IntPtr.Zero);
+                    // Arrasto 100% nao-ativador (SWP_NOACTIVATE): reposiciona suavemente mesmo sobre jogos abertos sem tirar foco!
+                    _dragging = true;
+                    _dragCursorStart = Cursor.Position;
+                    _dragFormStart = Location;
+                    Capture = true;
+                    if (_onDragStateChanged != null) _onDragStateChanged(true);
+                }
+            };
+
+            MouseMove += (s, e) =>
+            {
+                if (!_dragging) return;
+                Point cur = Cursor.Position;
+                int nx = _dragFormStart.X + (cur.X - _dragCursorStart.X);
+                int ny = _dragFormStart.Y + (cur.Y - _dragCursorStart.Y);
+
+                var scr = Screen.FromPoint(cur);
+                var bounds = scr.Bounds;
+                nx = Math.Max(bounds.Left - ShadowPad, Math.Min(nx, bounds.Right - Width + ShadowPad));
+                ny = Math.Max(bounds.Top - ShadowPad, Math.Min(ny, bounds.Bottom - Height + ShadowPad));
+
+                if (nx != Left || ny != Top)
+                {
+                    SetWindowPos(Handle, HWND_TOPMOST, nx, ny, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE);
+                }
+            };
+
+            MouseUp += (s, e) =>
+            {
+                if (!_dragging) return;
+                _dragging = false;
+                Capture = false;
+                if (_onMoved != null) _onMoved(Left, Top);
+                if (_onDragStateChanged != null) _onDragStateChanged(false);
+            };
+
+            MouseCaptureChanged += (s, e) =>
+            {
+                if (_dragging)
+                {
+                    _dragging = false;
                     if (_onMoved != null) _onMoved(Left, Top);
+                    if (_onDragStateChanged != null) _onDragStateChanged(false);
                 }
             };
         }
@@ -332,7 +396,7 @@ namespace PcPowerMonitor
             var pt = new Point(x + 28, y + 16);
             foreach (var scr in Screen.AllScreens)
             {
-                if (scr.WorkingArea.Contains(pt)) return true;
+                if (scr.Bounds.Contains(pt)) return true;
             }
             return false;
         }
@@ -376,6 +440,31 @@ namespace PcPowerMonitor
             _autoHide = !_autoHide;
             if (_autoHideMenuItem != null) _autoHideMenuItem.Checked = _autoHide;
             NotifyPrefs();
+            RenderLayered();
+        }
+
+        private void ToggleLockInGames()
+        {
+            _lockInGames = !_lockInGames;
+            if (_lockInGamesMenuItem != null) _lockInGamesMenuItem.Checked = _lockInGames;
+            if (_onLockInGamesChanged != null) _onLockInGamesChanged(_lockInGames);
+        }
+
+        public void SetLockInGames(bool locked)
+        {
+            _lockInGames = locked;
+            if (_lockInGamesMenuItem != null) _lockInGamesMenuItem.Checked = locked;
+        }
+
+        public void SetMoveMode(bool enabled)
+        {
+            if (_moveMode == enabled) return;
+            _moveMode = enabled;
+            _lastRenderSig = null;
+            if (enabled && IsHandleCreated && !IsDisposed)
+            {
+                try { SetWindowPos(Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE); } catch { }
+            }
             RenderLayered();
         }
 
@@ -448,7 +537,7 @@ namespace PcPowerMonitor
 
                 // MODO AUTO-OCULTAR RECOLHIDO: area inteira invisivel (alpha=1 para detectar MouseEnter facil)
                 // + micro aba/tirinha elegante para o usuario saber exatamente onde passar o mouse!
-                if (_autoHide && !_isHovered && !_menuOpen)
+                if (_autoHide && !_isHovered && !_menuOpen && !_moveMode)
                 {
                     using (var hitBrush = new SolidBrush(Color.FromArgb(1, 0, 0, 0)))
                     {
@@ -508,10 +597,13 @@ namespace PcPowerMonitor
                         g.DrawPath(rimPen, rimPath);
                     }
 
-                    Color borderCol = _isHovered
-                        ? (_isLight ? Color.FromArgb(160, 2, 132, 199) : Color.FromArgb(135, 56, 189, 248))
-                        : (_isLight ? Color.FromArgb(140, 148, 163, 184) : Color.FromArgb(65, 148, 163, 184));
-                    using (var borderPen = new Pen(borderCol, 1.0f))
+                    Color borderCol = _moveMode
+                        ? Color.FromArgb(245, 56, 189, 248)
+                        : (_isHovered
+                            ? (_isLight ? Color.FromArgb(160, 2, 132, 199) : Color.FromArgb(135, 56, 189, 248))
+                            : (_isLight ? Color.FromArgb(140, 148, 163, 184) : Color.FromArgb(65, 148, 163, 184)));
+                    float borderW = _moveMode ? 2.0f : 1.0f;
+                    using (var borderPen = new Pen(borderCol, borderW))
                     {
                         g.DrawPath(borderPen, pillPath);
                     }
@@ -793,10 +885,10 @@ namespace PcPowerMonitor
                     var srcLoc = new WinPoint(0, 0);
                     var topPos = new WinPoint(Left, Top);
 
-                    bool hiddenPeek = _autoHide && !_isHovered && !_menuOpen;
+                    bool hiddenPeek = _autoHide && !_isHovered && !_menuOpen && !_moveMode;
                     double effOpacity = hiddenPeek
                         ? 1.0
-                        : (_isHovered ? Math.Min(0.98, _baseOpacity + 0.12) : _baseOpacity);
+                        : (_moveMode ? 0.96 : (_isHovered ? Math.Min(0.98, _baseOpacity + 0.12) : _baseOpacity));
                     byte alphaByte = (byte)Math.Max(80, Math.Min(255, (int)Math.Round(effOpacity * 255.0)));
 
                     var blend = new BLENDFUNCTION

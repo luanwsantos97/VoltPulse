@@ -310,6 +310,21 @@
     });
   }
   if ($("btnToolOverlay")) $("btnToolOverlay").addEventListener("click", () => sendHost({ action: "toggleOverlay" }));
+  if ($("btnToolOverlayMove")) {
+    $("btnToolOverlayMove").addEventListener("click", () => {
+      sendHost({ action: "toggleOverlayMoveMode" });
+      showToast("🔓 Modo Mover HUD alternado! Arraste o Mini Widget ou use Ctrl+Shift+M em jogos.");
+    });
+  }
+  if ($("chkToolOverlayLock")) {
+    $("chkToolOverlayLock").addEventListener("change", () => {
+      const locked = $("chkToolOverlayLock").checked;
+      sendHost({ action: "setOverlayLockInGames", locked });
+      showToast(locked
+        ? "🔒 Cliques travados em jogos (use Ctrl+Shift+M para reposicionar)."
+        : "🔓 Mini Widget livre para arrastar mesmo com jogos abertos (sem perder foco).");
+    });
+  }
   if ($("btnToolExportCsv")) $("btnToolExportCsv").addEventListener("click", () => sendHost({ action: "exportCsv" }));
   if ($("btnToolOpenFolder")) $("btnToolOpenFolder").addEventListener("click", () => sendHost({ action: "openDataDir" }));
   if ($("btnToolToggleApi")) $("btnToolToggleApi").addEventListener("click", () => sendHost({ action: "toggleLocalApi" }));
@@ -365,7 +380,7 @@
       el.style.cursor = "pointer";
       el.title = "Ver novidades desta versão";
       el.addEventListener("click", () => {
-        const ver = (state.payload && state.payload.AppVersion) || "1.0.10";
+        const ver = (state.payload && state.payload.AppVersion) || "1.0.11";
         openReleaseNotesModal(ver, "", false);
       });
     }
@@ -373,6 +388,22 @@
 
   // ==================== NOVIDADES DA VERSÃO (EXIBIDO APÓS ATUALIZAR) ====================
   const RELEASE_NOTES_CATALOG = {
+    "1.0.11": {
+      titlePt: "✋ Novidades do VoltPulse v1.0.11 — Reposicione o Mini Widget em Jogos",
+      titleEn: "✋ What's New in VoltPulse v1.0.11 — Reposition Mini Widget In-Game",
+      subPt: "Agora você pode mover o Mini Widget HUD livremente mesmo com um jogo aberto — sem tirar o foco nem minimizar o jogo.",
+      subEn: "You can now freely reposition the Mini Widget HUD while a game is open — without stealing focus or minimizing your game.",
+      itemsPt: [
+        "⌨️ <strong>Atalho Global <code>Ctrl + Shift + M</code> dentro do jogo:</strong> destrava instantaneamente o Mini Widget (borda ciano brilhante) para arrastar por cima do jogo sem tirar o foco, travando novamente 5s após soltar ou ao pressionar o atalho.",
+        "🖱️ <strong>Destrava Automática ao dar Alt+Tab:</strong> o click-through agora só trava quando a janela do jogo está realmente em 1º plano — ao dar Alt+Tab, você já consegue arrastar o HUD direto com o mouse.",
+        "🔓 <strong>Opção 'Travar cliques em jogos' (1 clique):</strong> desmarque no menu direito do HUD, na bandeja ou em <em>Ferramentas</em> se quiser arrastar o Mini Widget diretamente a qualquer momento sobre jogos (arrasto 100% não-ativador <code>SWP_NOACTIVATE</code>)."
+      ],
+      itemsEn: [
+        "⌨️ <strong>In-Game Global Hotkey <code>Ctrl + Shift + M</code>:</strong> instantly unlocks the Mini Widget (glowing cyan border) to drag right over an open game without stealing focus, auto-relocking 5s after dropping or when pressed again.",
+        "🖱️ <strong>Auto-Unlock on Alt+Tab:</strong> click-through now activates only while the game window is actually in the foreground — Alt+Tab unlocks dragging immediately.",
+        "🔓 <strong>1-Click 'Lock clicks in games' Toggle:</strong> uncheck in the HUD right-click menu, system tray, or <em>Tools</em> to allow dragging anytime over open games with non-activating <code>SWP_NOACTIVATE</code> movement."
+      ]
+    },
     "1.0.10": {
       titlePt: "⚡ Novidades do VoltPulse v1.0.10 — Ajuste Fino Anti-Stutter & MPO",
       titleEn: "⚡ What's New in VoltPulse v1.0.10 — Anti-Stutter & MPO Fine-Tuning",
@@ -508,7 +539,7 @@
     const modal = $("releaseNotesModal");
     if (!modal) return;
     const isEn = state.lang === "en-US";
-    const cleanVer = String(version || "1.0.10").replace(/^v/i, "");
+    const cleanVer = String(version || "1.0.11").replace(/^v/i, "");
     const entry = RELEASE_NOTES_CATALOG[cleanVer] || {
       titlePt: `🎉 Novidades do VoltPulse v${cleanVer}`,
       titleEn: `🎉 What's New in VoltPulse v${cleanVer}`,
@@ -2713,6 +2744,9 @@
       $("toolOverlayStatus").textContent = cfg.ShowOverlay ? "Ativo" : "Desativado";
       $("toolOverlayStatus").className = "badge " + (cfg.ShowOverlay ? "badge-ok" : "badge-muted");
     }
+    if ($("chkToolOverlayLock") && document.activeElement !== $("chkToolOverlayLock")) {
+      $("chkToolOverlayLock").checked = cfg.OverlayLockInGames !== false;
+    }
     if ($("toolSessStatus")) {
       $("toolSessStatus").textContent = sess.Active ? `Gravando (${sess.Name || "Sessão"})` : "Parado";
       $("toolSessStatus").className = "badge " + (sess.Active ? "badge-ok" : "badge-muted");
@@ -3368,7 +3402,7 @@
 
       const demo = {
         Type: "telemetry",
-        AppVersion: "1.0.10",
+        AppVersion: "1.0.11",
         AppMemoryMb: 46.8,
         DataDirectory: "C:\\Users\\Demo\\AppData\\Local\\PcPowerMonitor",
         Settings: {

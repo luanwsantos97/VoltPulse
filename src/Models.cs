@@ -29,6 +29,7 @@ namespace PcPowerMonitor
         public bool OverlayMicroMode { get; set; }
         public bool OverlayAutoHide { get; set; }
         public double OverlayOpacity { get; set; }
+        public bool OverlayLockInGames { get; set; }
 
         // v4.0 new settings
         public bool AutoGameMode { get; set; }
@@ -81,6 +82,7 @@ namespace PcPowerMonitor
             OverlayMicroMode = false;
             OverlayAutoHide = false;
             OverlayOpacity = 0.84;
+            OverlayLockInGames = true;
             AutoGameMode = true;
             AutoOverlayInGame = false;
             QuietStart = true;
@@ -255,6 +257,7 @@ namespace PcPowerMonitor
     public class GameModeStatus
     {
         public bool Active { get; set; }
+        public bool IsForeground { get; set; }
         public int ProcessId { get; set; }
         public string GameName { get; set; }
         public string ProcessName { get; set; }

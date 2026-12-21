@@ -17,7 +17,7 @@ namespace PcPowerMonitor
 {
     public class MainForm : Form
     {
-        public const string AppVersion = "1.0.10";
+        public const string AppVersion = "1.0.11";
 
         private HardwareMonitorService _monitor;
         private bool _monitorInitializing;
@@ -31,6 +31,9 @@ namespace PcPowerMonitor
         private bool _windowFocused = true;
         private int _unfocusedTickSkip;
         private bool _overlayPausedForFullscreenVideo;
+        private bool _overlayMoveMode;
+        private readonly Timer _overlayMoveRelockTimer;
+        private bool _overlayMoveHotkeyRegistered;
         private string _lastTrayKey;
 
         // Eco Engine Pro Automations (Idle AFK + Thermal Guard)
@@ -68,8 +71,24 @@ namespace PcPowerMonitor
         private NotifyIcon _trayIcon;
         private ToolStripMenuItem _trayPauseItem;
         private ToolStripMenuItem _trayOverlayItem;
+        private ToolStripMenuItem _trayOverlayMoveItem;
+        private ToolStripMenuItem _trayOverlayLockItem;
         private Icon _baseAppIcon;
         private IntPtr _dynamicTrayIconHandle = IntPtr.Zero;
+
+        private const int WM_HOTKEY = 0x0312;
+        private const int HOTKEY_OVERLAY_MOVE = 0x4D56;
+        private const uint MOD_CONTROL = 0x0002;
+        private const uint MOD_SHIFT = 0x0004;
+        private const uint MOD_NOREPEAT = 0x4000;
+
+        [DllImport("user32.dll", SetLastError = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 
         // Win32 Frameless Drag, Resize, Native DWM Animations, Rounded Corners & Proper Maximize (somente System32)
         [DllImport("dwmapi.dll")]
@@ -343,6 +362,11 @@ namespace PcPowerMonitor
             base.OnHandleCreated(e);
             ApplyWindowChrome(_settings != null && _settings.Theme != "light");
             SetWindowPos(Handle, IntPtr.Zero, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+            try
+            {
+                _overlayMoveHotkeyRegistered = RegisterHotKey(Handle, HOTKEY_OVERLAY_MOVE, MOD_CONTROL | MOD_SHIFT | MOD_NOREPEAT, (uint)Keys.M);
+            }
+            catch { }
         }
 
         protected override void SetClientSizeCore(int x, int y)
@@ -394,6 +418,13 @@ namespace PcPowerMonitor
 
             _pollTimer = new Timer { Interval = Math.Max(1000, _settings.PollIntervalSeconds * 1000) };
             _pollTimer.Tick += (s, e) => PollAndPush();
+
+            _overlayMoveRelockTimer = new Timer { Interval = 12000 };
+            _overlayMoveRelockTimer.Tick += (s, e) =>
+            {
+                _overlayMoveRelockTimer.Stop();
+                SetOverlayMoveMode(false);
+            };
 
             ResizeBegin += (s, e) => { _inUserResize = true; };
 
@@ -465,6 +496,12 @@ namespace PcPowerMonitor
 
         protected override void WndProc(ref Message m)
         {
+            if (m.Msg == WM_HOTKEY && m.WParam.ToInt32() == HOTKEY_OVERLAY_MOVE)
+            {
+                ToggleOverlayMoveMode();
+                return;
+            }
+
             if (m.Msg == WM_SYSCOMMAND)
             {
                 int cmd = m.WParam.ToInt32() & 0xFFF0;
@@ -1001,6 +1038,16 @@ namespace PcPowerMonitor
                         PollAndPush(true);
                         break;
 
+                    case "toggleOverlayMoveMode":
+                        ToggleOverlayMoveMode();
+                        PollAndPush(true);
+                        break;
+
+                    case "setOverlayLockInGames":
+                        SetOverlayLockInGames(ReadBool(msg, "locked", _settings.OverlayLockInGames));
+                        PollAndPush(true);
+                        break;
+
                     case "optimizeUsbPeripherals":
                         _settings.CustomPcieAspmEco = false;
                         _storage.SaveSettings(_settings);
@@ -1158,8 +1205,12 @@ namespace PcPowerMonitor
             _settings.AutoCheckUpdates = ReadBool(sDict, "AutoCheckUpdates", _settings.AutoCheckUpdates);
             _settings.RestoreStockOnExit = ReadBool(sDict, "RestoreStockOnExit", _settings.RestoreStockOnExit);
             _settings.UltraLowBackgroundMode = ReadBool(sDict, "UltraLowBackgroundMode", _settings.UltraLowBackgroundMode);
+            _settings.OverlayLockInGames = ReadBool(sDict, "OverlayLockInGames", _settings.OverlayLockInGames);
+            if (_overlayForm != null && !_overlayForm.IsDisposed) _overlayForm.SetLockInGames(_settings.OverlayLockInGames);
+            if (_trayOverlayLockItem != null) _trayOverlayLockItem.Checked = _settings.OverlayLockInGames;
 
             SetOverlayVisible(wantOverlay, false);
+            ApplyOverlayClickThroughState();
 
             if (_settings.LocalApiEnabled)
                 _localApi.Start(_settings.LocalApiPort);
@@ -1197,13 +1248,35 @@ namespace PcPowerMonitor
                             _settings.OverlayAutoHide = autoHide;
                             _settings.OverlayOpacity = opacity;
                             _storage.SaveSettings(_settings);
+                        },
+                        (locked) =>
+                        {
+                            SetOverlayLockInGames(locked);
+                            PollAndPush(true);
+                        },
+                        (dragging) =>
+                        {
+                            if (!_overlayMoveMode) return;
+                            if (dragging)
+                            {
+                                _overlayMoveRelockTimer.Stop();
+                            }
+                            else
+                            {
+                                // Apos soltar o widget em Modo Mover, mantem 5s para ajuste fino e retrava com seguranca
+                                _overlayMoveRelockTimer.Interval = 5000;
+                                _overlayMoveRelockTimer.Stop();
+                                _overlayMoveRelockTimer.Start();
+                            }
                         });
                 }
                 if (!_overlayForm.Visible) _overlayForm.Show();
+                ApplyOverlayClickThroughState();
                 if (_lastSnapshot != null) _overlayForm.UpdateMetrics(_lastSnapshot, _settings);
             }
             else
             {
+                SetOverlayMoveMode(false);
                 _fpsMonitor.Stop();
                 if (_overlayForm != null && !_overlayForm.IsDisposed)
                 {
@@ -1216,6 +1289,63 @@ namespace PcPowerMonitor
 
             if (persist)
                 _storage.SaveSettings(_settings);
+        }
+
+        private void SetOverlayLockInGames(bool locked)
+        {
+            _settings.OverlayLockInGames = locked;
+            if (!locked) SetOverlayMoveMode(false);
+            if (_overlayForm != null && !_overlayForm.IsDisposed) _overlayForm.SetLockInGames(locked);
+            if (_trayOverlayLockItem != null) _trayOverlayLockItem.Checked = locked;
+            _storage.SaveSettings(_settings);
+            ApplyOverlayClickThroughState();
+        }
+
+        private void ToggleOverlayMoveMode()
+        {
+            if (!_settings.ShowOverlay || _overlayForm == null || _overlayForm.IsDisposed || !_overlayForm.Visible)
+            {
+                _overlayPausedForFullscreenVideo = false;
+                SetOverlayVisible(true, true);
+                SetOverlayMoveMode(true);
+                return;
+            }
+            SetOverlayMoveMode(!_overlayMoveMode);
+        }
+
+        private void SetOverlayMoveMode(bool enabled)
+        {
+            _overlayMoveMode = enabled;
+            if (_overlayMoveRelockTimer != null)
+            {
+                _overlayMoveRelockTimer.Stop();
+                if (enabled)
+                {
+                    _overlayMoveRelockTimer.Interval = 12000;
+                    _overlayMoveRelockTimer.Start();
+                }
+            }
+            if (_trayOverlayMoveItem != null)
+                _trayOverlayMoveItem.Checked = enabled;
+            if (_overlayForm != null && !_overlayForm.IsDisposed)
+            {
+                _overlayForm.SetMoveMode(enabled);
+                ApplyOverlayClickThroughState();
+            }
+        }
+
+        private void ApplyOverlayClickThroughState()
+        {
+            if (_overlayForm == null || _overlayForm.IsDisposed) return;
+            // Click-through fica ativo APENAS quando:
+            // 1) Jogo esta ativo E em primeiro plano (ao dar Alt+Tab destrava na hora!)
+            // 2) Usuario manteve "Travar cliques em jogos" ligado
+            // 3) Nao esta no Modo Reposicionar (Ctrl+Shift+M)
+            bool shouldClickThrough = _lastGameMode.Active &&
+                                      _lastGameMode.IsForeground &&
+                                      _settings.OverlayLockInGames &&
+                                      !_overlayMoveMode;
+            _overlayForm.SetGameClickThrough(shouldClickThrough);
         }
 
         private static double ReadDouble(Dictionary<string, object> d, string key, double fallback, double min, double max)
@@ -1400,10 +1530,10 @@ namespace PcPowerMonitor
                 if (!_overlayForm.Visible) _overlayForm.Show();
             }
 
-            // Atualiza Overlay se visivel (click-through automatico durante jogos para nunca interceptar mouse)
+            // Atualiza Overlay se visivel (click-through inteligente: apenas com jogo em 1o plano + trava ativa + fora do Modo Mover)
             if (_overlayForm != null && !_overlayForm.IsDisposed && _overlayForm.Visible)
             {
-                _overlayForm.SetGameClickThrough(_lastGameMode.Active);
+                ApplyOverlayClickThroughState();
                 _overlayForm.UpdateMetrics(snap, _settings);
             }
 
@@ -1774,11 +1904,22 @@ namespace PcPowerMonitor
                 SetOverlayVisible(!_settings.ShowOverlay, true);
                 PollAndPush(true);
             }) { Checked = _settings.ShowOverlay };
+            _trayOverlayMoveItem = new ToolStripMenuItem("Reposicionar Mini Widget (Ctrl+Shift+M)", null, (s, e) =>
+            {
+                ToggleOverlayMoveMode();
+            }) { Checked = _overlayMoveMode };
+            _trayOverlayLockItem = new ToolStripMenuItem("Travar cliques em jogos (Click-through)", null, (s, e) =>
+            {
+                SetOverlayLockInGames(!_settings.OverlayLockInGames);
+                PollAndPush(true);
+            }) { Checked = _settings.OverlayLockInGames };
             _trayPauseItem = new ToolStripMenuItem("Pausar monitoramento", null, (s, e) => TogglePause());
             var exitItem = new ToolStripMenuItem("Sair completamente", null, (s, e) => ExitApplication());
 
             menu.Items.Add(openItem);
             menu.Items.Add(_trayOverlayItem);
+            menu.Items.Add(_trayOverlayMoveItem);
+            menu.Items.Add(_trayOverlayLockItem);
             menu.Items.Add(_trayPauseItem);
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(exitItem);
@@ -1845,10 +1986,21 @@ namespace PcPowerMonitor
                 PollAndPush(true);
         }
 
+        private void UnregisterGlobalHotkeys()
+        {
+            if (_overlayMoveHotkeyRegistered && IsHandleCreated)
+            {
+                try { UnregisterHotKey(Handle, HOTKEY_OVERLAY_MOVE); } catch { }
+                _overlayMoveHotkeyRegistered = false;
+            }
+        }
+
         private void ExitApplication()
         {
             _allowExit = true;
+            UnregisterGlobalHotkeys();
             _pollTimer.Stop();
+            if (_overlayMoveRelockTimer != null) _overlayMoveRelockTimer.Stop();
             _localApi.Stop();
             if (_settings.RestoreStockOnExit && _settings.TuningProfile != "stock")
             {
@@ -1886,6 +2038,7 @@ namespace PcPowerMonitor
                 return;
             }
 
+            UnregisterGlobalHotkeys();
             _localApi.Stop();
             if (_settings.RestoreStockOnExit && _settings.TuningProfile != "stock")
             {

@@ -213,14 +213,38 @@ namespace PcPowerMonitor
         private GameModeStatus BuildStatus()
         {
             bool active = !string.IsNullOrEmpty(_activeGameProcess);
+            bool isFg = active && IsGameCurrentlyForeground();
             return new GameModeStatus
             {
                 Active = active,
+                IsForeground = isFg,
                 ProcessId = active ? _activeGamePid : 0,
                 ProcessName = _activeGameProcess ?? "",
                 GameName = _activeGameTitle ?? "",
                 QuietActive = active
             };
+        }
+
+        private bool IsGameCurrentlyForeground()
+        {
+            try
+            {
+                IntPtr hwnd = GetForegroundWindow();
+                if (hwnd == IntPtr.Zero) return false;
+                uint pid;
+                GetWindowThreadProcessId(hwnd, out pid);
+                if (pid <= 4) return false;
+                if (_activeGamePid > 4 && (int)pid == _activeGamePid) return true;
+                using (var proc = Process.GetProcessById((int)pid))
+                {
+                    return !string.IsNullOrWhiteSpace(_activeGameProcess) &&
+                           string.Equals(proc.ProcessName, _activeGameProcess, StringComparison.OrdinalIgnoreCase);
+                }
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         private void CheckForeground(out string procName, out string title, out int foundPid)
